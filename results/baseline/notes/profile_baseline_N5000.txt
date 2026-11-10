@@ -1,0 +1,58 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 326K of event 'cycles'
+# Event count (approx.): 652132461158
+#
+# Overhead       Samples  Command  Shared Object      Symbol                           
+# ........  ............  .......  .................  .................................
+#
+    66.53%        217495  md_prof  md_prof            [.] Potential
+            |
+            ---Potential
+               __libc_start_main
+               _start
+
+    33.42%        109238  md_prof  md_prof            [.] computeAccelerations
+            |
+            ---computeAccelerations
+               |          
+                --33.25%--main
+                          __libc_start_main
+                          _start
+
+     0.02%            57  md_prof  [kernel.kallsyms]  [k] __softirqentry_text_start
+     0.01%            28  md_prof  md_prof            [.] VelocityVerlet
+     0.00%            13  md_prof  [kernel.kallsyms]  [k] rcu_core
+     0.00%             8  md_prof  [kernel.kallsyms]  [k] rcu_report_qs_rnp
+     0.00%             7  md_prof  [kernel.kallsyms]  [k] note_gp_changes
+     0.00%             6  md_prof  md_prof            [.] main
+     0.00%             1  md_prof  libm-2.28.so       [.] __log_finite
+     0.00%             4  md_prof  [kernel.kallsyms]  [k] find_busiest_group
+     0.00%             4  md_prof  [kernel.kallsyms]  [k] swake_up_one
+     0.00%             4  md_prof  [kernel.kallsyms]  [k] update_blocked_averages
+     0.00%             1  md_prof  [kernel.kallsyms]  [k] change_protection_range
+     0.00%             3  md_prof  [kernel.kallsyms]  [k] idle_cpu
+     0.00%             2  md_prof  [kernel.kallsyms]  [k] mod_timer
+     0.00%             2  md_prof  [kernel.kallsyms]  [k] rebalance_domains
+     0.00%             2  md_prof  [kernel.kallsyms]  [k] rcu_segcblist_ready_cbs
+     0.00%             2  md_prof  [kernel.kallsyms]  [k] rcu_report_qs_rdp
+     0.00%             1  md_prof  [kernel.kallsyms]  [k] __wake_up_common_lock
+     0.00%             1  md_prof  [kernel.kallsyms]  [k] __netdev_pick_tx
+     0.00%             1  md_prof  libc-2.28.so       [.] _IO_fflush
+     0.00%             1  md_prof  [kernel.kallsyms]  [k] sch_direct_xmit
+     0.00%             1  md_prof  [kernel.kallsyms]  [k] neigh_timer_handler
+     0.00%             1  md_prof  libc-2.28.so       [.] __GI___printf_fp_l
+     0.00%             1  md_prof  [kernel.kallsyms]  [k] release_pages
+     0.00%             1  md_prof  libc-2.28.so       [.] vfprintf
+     0.00%             1  md_prof  [ptlrpc]           [k] ldlm_cli_enqueue_fini
+     0.00%             1  md_prof  [kernel.kallsyms]  [k] strnlen_user
+     0.00%             1  md_prof  [kernel.kallsyms]  [k] perf_iterate_ctx.constprop.74
+     0.00%             5  perf     [kernel.kallsyms]  [k] perf_event_exec
+
+
+#
+# (Tip: Boolean options have negative forms, e.g.: perf report --no-children)
+#

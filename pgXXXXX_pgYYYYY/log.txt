@@ -1,0 +1,23 @@
+cat > notes/log.txt <<'EOF'
+BASELINE (original sequential code)
+Machine: Deucalion ARM node cna0382 (partition normal-arm), GCC/15.2.0
+Flags: -O3 -ffast-math (provided Makefile), N=5000, 200 steps, input: inputdata.txt
+
+perf stat ./md:
+  elapsed          325.238 s
+  task-clock       325,228.59 msec (1.000 CPUs)
+  cycles           650,456,439,849 (2.000 GHz)
+  instructions     216,816,275,981
+  IPC              0.33
+  branch-misses    3,901,897
+
+Output (reference, saved as ref_average.txt / ref_output.txt):
+  avg T = 131.45506 K, avg P = 131001228.45076 Pa, Z = 3.42449
+
+perf record -F 1000 -g (N=5000), self time:
+  Potential              66.53%  (217495 samples)
+  computeAccelerations   33.42%  (109238 samples)
+  VelocityVerlet          0.01%  (28 samples)
+  total: 326K samples
+EOF
+cat notes/log.txt
