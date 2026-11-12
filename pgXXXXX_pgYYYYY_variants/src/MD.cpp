@@ -460,43 +460,32 @@ double Kinetic() { //Write Function here!
 double Potential() {
     double Pot = 0.;
 
-    // Each (i,j) pair is independent and only adds to Pot, so the i loop can be
-    // split among threads. reduction(+:Pot) gives each thread a private partial
-    // sum that is added up at the end, so there is no data race.
-    // Every row i has the same amount of work, hence schedule(static).
+    // Each pair (i,j) is visited once (j > i) instead of twice. The original code
+    // summed over all ordered pairs, which counts every pair two times, so the
+    // result is multiplied by 2 at the end to keep the output identical.
+    // Pairs only add to the one number Pot, so reduction(+:Pot) avoids any race.
+    // Row i has N-1-i pairs (triangular loop), so the schedule comes from
+    // OMP_SCHEDULE, as in computeAccelerations.
     // j, k and the temporaries are declared inside the loop, so they are private.
-    #pragma omp parallel for reduction(+:Pot) schedule(static)
-    for (int i=0; i<N; i++) {
-        for (int j=0; j<N; j++) {
-            
-            if (j!=i) {
-                double r2 = 0.;
-                for (int k=0; k<3; k++) {
-                    r2 += (r[i][k]-r[j][k])*(r[i][k]-r[j][k]);
-                }
-                double rnorm = sqrt(r2);
-                double quot = sigma/rnorm;
-                double term1 = pow(quot,12.);
-                double term2 = pow(quot,6.);
-                
-                Pot += 4*epsilon*(term1 - term2);
-                
+    #pragma omp parallel for reduction(+:Pot) schedule(runtime)
+    for (int i=0; i<N-1; i++) {
+        for (int j=i+1; j<N; j++) {
+            double r2 = 0.;
+            for (int k=0; k<3; k++) {
+                r2 += (r[i][k]-r[j][k])*(r[i][k]-r[j][k]);
             }
+            // (sigma/r)^2 from r^2: one division, no square root
+            double s2 = sigma*sigma / r2;
+            double s6 = s2*s2*s2;                 // (sigma/r)^6
+            
+            Pot += 4*epsilon*(s6*s6 - s6);        // (sigma/r)^12 - (sigma/r)^6
         }
     }
     
-    return Pot;
+    return 2*Pot;
 }
 
 
-
-// Variant of the force loop, selected at compile time (make ACC=1|2|3):
-//   1 = Newton's 3rd law, each thread accumulates in a private copy of 'a'
-//   2 = Newton's 3rd law, shared 'a' updated with atomic operations
-//   3 = no Newton's 3rd law: every pair is computed twice, nothing is shared
-#ifndef ACC_VARIANT
-#define ACC_VARIANT 1
-#endif
 
 //   Uses the derivative of the Lennard-Jones potential to calculate
 //   the forces on each atom.  Then uses a = F/m to calculate the
@@ -509,12 +498,11 @@ void computeAccelerations() {
         }
     }
 
-#if ACC_VARIANT == 1
     // Pair (i,j) updates both a[i] and a[j]; two threads working on different
     // rows i can hit the same a[j] (data race). reduction(+:a) gives each thread
     // a private zeroed copy of 'a', added into the shared 'a' at the end.
     // Row i has N-1-i pairs (triangular loop); the schedule is chosen at run time
-    // with OMP_SCHEDULE so that several policies can be compared.
+    // with OMP_SCHEDULE.
     // j, k and the temporaries are declared inside the loop, so they are private.
     #pragma omp parallel for reduction(+:a) schedule(runtime)
     for (int i = 0; i < N-1; i++) {   // loop over all distinct pairs i,j
@@ -538,59 +526,6 @@ void computeAccelerations() {
             }
         }
     }
-
-#elif ACC_VARIANT == 2
-    // Same loop as variant 1, but 'a' stays shared and every update is atomic,
-    // so concurrent writes to the same a[i] or a[j] cannot be lost.
-    #pragma omp parallel for schedule(runtime)
-    for (int i = 0; i < N-1; i++) {
-        for (int j = i+1; j < N; j++) {
-            double rij[3];
-            double rSqd = 0;
-            
-            for (int k = 0; k < 3; k++) {
-                rij[k] = r[i][k] - r[j][k];
-                rSqd += rij[k] * rij[k];
-            }
-            
-            double f = 24 * (2 * pow(rSqd, -7) - pow(rSqd, -4));
-            for (int k = 0; k < 3; k++) {
-                #pragma omp atomic
-                a[i][k] += rij[k] * f;
-                #pragma omp atomic
-                a[j][k] -= rij[k] * f;
-            }
-        }
-    }
-
-#elif ACC_VARIANT == 3
-    // Each thread owns a set of rows i and computes the full force on particle i
-    // from all other particles (j != i). Only a[i] of the owned row is written, so
-    // nothing is shared and there is no race; the price is that every pair is
-    // evaluated twice. All rows have the same work, hence schedule(static).
-    #pragma omp parallel for schedule(static)
-    for (int i = 0; i < N; i++) {
-        double ai[3] = {0, 0, 0};   // local accumulator for particle i
-        for (int j = 0; j < N; j++) {
-            if (j == i) continue;
-            double rij[3];
-            double rSqd = 0;
-            
-            for (int k = 0; k < 3; k++) {
-                rij[k] = r[i][k] - r[j][k];
-                rSqd += rij[k] * rij[k];
-            }
-            
-            double f = 24 * (2 * pow(rSqd, -7) - pow(rSqd, -4));
-            for (int k = 0; k < 3; k++) {
-                ai[k] += rij[k] * f;
-            }
-        }
-        for (int k = 0; k < 3; k++) {
-            a[i][k] = ai[k];
-        }
-    }
-#endif
 }
 
 // returns sum of dv/dt*m/A (aka Pressure) from elastic collisions with walls
