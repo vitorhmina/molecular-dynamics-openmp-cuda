@@ -1,5 +1,71 @@
 # cp-tp
 
+## Repository layout
+
+```
+versions/            one folder per code version (each: Makefile, inputdata.txt, src/MD.cpp; `make run` works)
+  v0_sequential/       original sequential code (baseline, 325 s)
+  v1_0_parallel/       first parallel version = variant 1 + parallel Potential (O(N^2), pow)
+  v1_1_half_potential/ Potential visits each pair once, no pow/sqrt
+  v1_2_fast_force/     V1.1 + force loop without pow, one division
+  v1_3_fused/          potential energy computed inside the force loop  <- current candidate
+variants/            phase (ii): the three race-free force-loop alternatives (on top of V1.0)
+  var1_reduction/      private copies of a[] + reduction(+:a)        (chosen)
+  var2_atomic/         shared a[] with omp atomic
+  var3_no_newton3/     each pair computed twice, each thread owns its rows
+benchmarks/          Slurm scripts, run by hand on Deucalion (normal-arm)
+plotting/            scripts that turn raw logs into tables and figures
+results/raw/         untouched Slurm outputs and perf logs, one folder per experiment
+results/data/        CSV tables derived from raw/
+results/figures/     PDF figures for the report
+```
+
+The variant sources were originally one file selected with `-DACC_VARIANT=1|2|3`
+(commit e0fe0c4); the folders above are that file split into its three branches.
+
+### Experiments
+
+| Experiment | Script | Code compared | Raw output | Table / figure |
+|---|---|---|---|---|
+| Baseline profile | (perf, by hand) | v0_sequential | `raw/baseline/` | - |
+| Force-loop variants, 16/48 thr | `bench_variants.sh` | var1, var2, var3 | `raw/variants/` | README section 5 |
+| Compiler flags + wait policy | `bench_flags.sh` | var1 | `raw/flags/` | `flags_table.csv`, `flags_chart.pdf` (`plot_flags.py`) |
+| Half-pair Potential | `bench_potential_v11.sh` | v1_0 vs v1_1 | `raw/potential_v11/` | - |
+| Fast force + fused potential | `bench_fused_v13.sh` | v1_1, v1_2, v1_3 | `raw/fused_v13/` | - |
+| Strong scaling 1-48 thr | `bench_scalability.sh`, `test_validation.sh` | v1_1, v1_2, v1_3 | `raw/scalability/` | `scalability_summary.csv`, `speedup/efficiency/execution_time.pdf` (`plot_scalability.py`) |
+| Schedule / binding / wait policy | `bench_tuning_v13.sh` | v1_3 | `raw/tuning_v13/` | `tuning_v13_table.csv`, `tuning_v13_chart.pdf` (`plot_tuning.py`) |
+
+Versions were renumbered after these runs (old V1.1a is now V1.2, old V1.2 is now V1.3). The raw
+logs keep the binary names they were run with (`md_v11`, `md_a`, `md_v12`); the plot scripts map them
+to the new numbers. New runs use `md_v1_1`, `md_v1_2`, `md_v1_3`.
+
+**Main report figures** (`python plotting/plot_report.py`, built from the raw logs above).
+Each one starts with the original sequential code (325 s) as the first bar, on a log time axis:
+- `report_variants.pdf`, point (ii): variants 1-3 at 16 and 48 threads, with what each one changes.
+- `report_versions.pdf`, points (iii)-(v): V1.0 -> V1.3 at 48 threads, with one change per step
+  (V1.0 from the potential job, the rest from the fused job, all with the same flags).
+
+Both are sized for one IEEE column (3.5 in, Times, 8 pt, embedded fonts). Include them unscaled:
+`\includegraphics[width=\columnwidth]{report_variants.pdf}`.
+
+The other figures (flags, tuning, speedup/efficiency curves) are for the scalability analysis and the annexes.
+
+**Running a benchmark on Deucalion.** Every script compiles the code straight from the
+`versions/` and `variants/` folders, checks the result against `benchmarks/reference/` (the
+output of the original sequential code), and writes its Slurm log into `results/raw/<experiment>/`.
+With the repo cloned on the cluster:
+
+```bash
+cd cp-tp/benchmarks
+sbatch bench_variants.sh        # or any other bench_*.sh
+squeue --me
+```
+
+`.gitattributes` forces LF line endings for `*.sh` and `Makefile`, so no `sed -i 's/\r$//'` is needed.
+Binaries and `cp_*.txt` outputs are ignored by git.
+
+---
+
 # Understanding the MD parallelization (study notes)
 
 These notes explain what the code does, how the three variants differ, and what

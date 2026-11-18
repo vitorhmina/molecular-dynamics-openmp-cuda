@@ -1,0 +1,9 @@
+# Build outputs and simulation outputs (created by make / the benchmark scripts)
+md
+md_*
+!md_*/
+cp_average.txt
+cp_output.txt
+cp_traj.xyz
+perf.data*
+__pycache__/

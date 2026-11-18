@@ -1,0 +1,53 @@
+reference average line:
+  1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
+== 1) Loop schedule (no binding, default wait policy) ==
+schedule=static,1 rep=1 time_ms=1965
+schedule=static,1 rep=2 time_ms=1951
+schedule=static,1 rep=3 time_ms=1872
+   avg:   1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
+schedule=static rep=1 time_ms=3468
+schedule=static rep=2 time_ms=3551
+schedule=static rep=3 time_ms=3475
+   avg:   1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
+schedule=static,4 rep=1 time_ms=1914
+schedule=static,4 rep=2 time_ms=1935
+schedule=static,4 rep=3 time_ms=1887
+   avg:   1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
+schedule=dynamic,4 rep=1 time_ms=1872
+schedule=dynamic,4 rep=2 time_ms=1830
+schedule=dynamic,4 rep=3 time_ms=1820
+   avg:   1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
+schedule=dynamic,16 rep=1 time_ms=1819
+schedule=dynamic,16 rep=2 time_ms=1842
+schedule=dynamic,16 rep=3 time_ms=1836
+   avg:   1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
+schedule=guided rep=1 time_ms=3419
+schedule=guided rep=2 time_ms=3438
+schedule=guided rep=3 time_ms=3415
+   avg:   1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
+== 2) Thread binding (schedule static,1, OMP_PLACES=cores) ==
+bind=false rep=1 time_ms=1885
+bind=false rep=2 time_ms=1872
+bind=false rep=3 time_ms=1907
+   avg:   1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
+bind=close rep=1 time_ms=1843
+bind=close rep=2 time_ms=1841
+bind=close rep=3 time_ms=1813
+   avg:   1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
+bind=spread rep=1 time_ms=1812
+bind=spread rep=2 time_ms=1807
+bind=spread rep=3 time_ms=1805
+   avg:   1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
+== 3) Wait policy (schedule static,1, no binding) ==
+wait=default rep=1 time_ms=1935
+wait=default rep=2 time_ms=1863
+wait=default rep=3 time_ms=1936
+   avg:   1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
+wait=passive rep=1 time_ms=2112
+wait=passive rep=2 time_ms=2142
+wait=passive rep=3 time_ms=2194
+   avg:   1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
+wait=active rep=1 time_ms=1831
+wait=active rep=2 time_ms=1876
+wait=active rep=3 time_ms=1801
+   avg:   1.0050e-12        131.45506       131001228.45076       28.47279          3.42449        2.37220e-25         5000
