@@ -12,7 +12,7 @@
 #   md_v1_1 = versions/v1_1_half_potential
 #   md_v1_2 = versions/v1_2_fast_force
 #   md_v1_3 = versions/v1_3_fused
-# Writes results/raw/scalability/scalability_results.csv (read by plotting/plot_scalability.py).
+# Writes results/raw/scalability/scalability_results.csv (read by plotting/make_figures.py).
 # Submit from benchmarks/ in a clone of the repo:  sbatch bench_scalability.sh
 
 set -euo pipefail

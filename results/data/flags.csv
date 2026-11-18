@@ -1,0 +1,8 @@
+experiment,setting,runs,mean_s,min_s,max_s
+Compiler flags,-O2 -ffast-math,2,7.660,7.657,7.663
+Compiler flags,-O3,2,71.554,71.479,71.629
+Compiler flags,-O3 -ffast-math,2,7.340,7.312,7.368
+Compiler flags,-O3 -ffast-math -march=native,2,7.220,7.212,7.227
+Compiler flags,-O3 -ffast-math -march=native -funroll-loops,2,7.178,7.132,7.225
+Wait policy (-O3 -ffast-math),passive,2,8.096,7.621,8.571
+Wait policy (-O3 -ffast-math),active,2,7.185,7.143,7.227

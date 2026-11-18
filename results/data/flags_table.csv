@@ -1,8 +1,0 @@
-configuration,runs,mean_s,min_s,speedup_vs_baseline
--O2 -ffast-math,2,7.660,7.657,0.958
--O3,2,71.554,71.479,0.103
--O3 -ffast-math,2,7.340,7.312,1.000
--O3 -ffast-math -march=native,2,7.220,7.212,1.017
--O3 -ffast-math -march=native -funroll-loops,2,7.178,7.132,1.022
-OMP_WAIT_POLICY=passive,2,8.096,7.621,0.907
-OMP_WAIT_POLICY=active,2,7.185,7.143,1.022

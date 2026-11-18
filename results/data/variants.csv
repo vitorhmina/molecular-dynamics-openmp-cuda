@@ -1,4 +1,4 @@
-variant,threads,runs,mean_s,speedup_vs_seq,efficiency_pct
+variant,threads,runs,mean_s,speedup_vs_original,efficiency_pct
 original,1,1,325.238,1.0,100.0
 1,16,2,20.558,15.8,98.9
 1,48,2,7.236,45.0,93.6

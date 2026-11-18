@@ -1,4 +1,4 @@
-version,change,runs,mean_s,min_s,max_s,speedup_vs_seq
+version,change,runs,mean_s,min_s,max_s,speedup_vs_original
 original,"sequential code, 1 thread",1,325.238,,,1
 V1.0,variant 1 + parallel Potential,3,7.151,7.043,7.251,45
 V1.1,"Potential: each pair once, no pow",5,3.051,2.999,3.142,107

@@ -7,3 +7,14 @@ cp_output.txt
 cp_traj.xyz
 perf.data*
 __pycache__/
+
+# The report is kept local only (not committed)
+report/
+
+make_submission.sh
+
+# Local editor settings
+.vscode/
+
+# Personal presentation notes
+presentation_guide.pdf

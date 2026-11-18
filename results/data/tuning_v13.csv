@@ -1,0 +1,13 @@
+experiment,setting,runs,mean_s,min_s,max_s
+Schedule,"static,1",3,1.929,1.872,1.965
+Schedule,static,3,3.498,3.468,3.551
+Schedule,"static,4",3,1.912,1.887,1.935
+Schedule,"dynamic,4",3,1.841,1.820,1.872
+Schedule,"dynamic,16",3,1.832,1.819,1.842
+Schedule,guided,3,3.424,3.415,3.438
+Binding (OMP_PLACES=cores),false,3,1.888,1.872,1.907
+Binding (OMP_PLACES=cores),close,3,1.832,1.813,1.843
+Binding (OMP_PLACES=cores),spread,3,1.808,1.805,1.812
+Wait policy,default,3,1.911,1.863,1.936
+Wait policy,passive,3,2.149,2.112,2.194
+Wait policy,active,3,1.836,1.801,1.876
