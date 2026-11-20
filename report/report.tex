@@ -1,0 +1,316 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}  % decimal comma in math mode without extra space
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+
+\graphicspath{{figures/pt/}}   % copied here by plotting/make_figures.py
+
+% Red marker for values that still depend on a pending run. Remove all before submitting.
+\newcommand{\pending}[1]{\textcolor{red}{[#1]}}
+
+% Portuguese names for the IEEEtran/babel captions
+\addto\captionsportuguese{%
+  \renewcommand{\abstractname}{Resumo}%
+  \renewcommand{\appendixname}{Anexo}%
+  \renewcommand{\tablename}{Tabela}%
+  \renewcommand{\figurename}{Fig.}%
+}
+\renewcommand{\IEEEkeywordsname}{Palavras-chave}
+
+\begin{document}
+
+\title{Paralelização com OpenMP de uma Simulação de Dinâmica Molecular de Lennard-Jones no Deucalion (A64FX)}
+
+\author{
+  \IEEEauthorblockN{Bruna Paço (AE9976)}
+  \IEEEauthorblockA{\textit{Universidade do Minho}\\
+  Braga, Portugal\\
+  ae9976@alunos.uminho.pt}
+  \and
+  \IEEEauthorblockN{V\'{\i}tor Mina (PG64044)}
+  \IEEEauthorblockA{\textit{Universidade do Minho}\\
+  Braga, Portugal\\
+  pg64044@alunos.uminho.pt}
+}
+
+\maketitle
+
+\begin{abstract}
+Utilizámos OpenMP para acelerar uma simulação de dinâmica molecular com 5000 átomos
+num nó A64FX de 48 núcleos do Deucalion. Identificámos as partes mais demoradas do
+programa, comparámos três formas de paralelizar o cálculo das forças sem \emph{data
+races} e melhorámos a mais rápida, eliminando cálculos repetidos e ajustando a
+distribuição do trabalho pelas threads. A versão final (V1.4) demora 1,80\,s com 48
+threads, contra 325\,s do programa original: uma aceleração de 181$\times$, com 93\% de
+eficiência paralela.
+\end{abstract}
+
+\begin{IEEEkeywords}
+OpenMP, dinâmica molecular, escalabilidade forte, \emph{data races}, A64FX
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Problema e Metodologia}
+%=====================================================================
+O programa simula $N=5000$ átomos de árgon (100\,K, 35\,000\,mol/m$^3$) com o potencial
+de Lennard-Jones, durante 201 passos. Em cada passo os átomos movem-se, as forças entre
+todos os pares são recalculadas (\texttt{computeAccelerations}), as velocidades são
+atualizadas, os átomos que batem numa parede ressaltam e mede-se a energia cinética e
+potencial (\texttt{Potential}). Cada passo precisa das posições do passo anterior, por
+isso os passos não podem correr em simultâneo: o paralelismo tem de vir do interior de
+cada passo.
+
+Usámos um nó \texttt{normal-arm} (A64FX, 48 núcleos em 4 grupos de 12, 2\,GHz) e
+GCC 15.2.0, e medimos o tempo total do programa. Os tempos são médias de 2 a 5 execuções
+(Anexo~A). Cada execução foi comparada com o programa original: as médias finais
+coincidiram exatamente, e os valores de cada passo diferiram no máximo
+$3\times10^{-13}$ (relativo), porque as threads somam os mesmos números por outra
+ordem. A aceleração é calculada face ao original (325,2\,s), salvo quando indicada
+como $T_1/T_p$.
+
+%=====================================================================
+\section{Pontos Críticos e Dependências}
+%=====================================================================
+O \texttt{perf} mostra que duas funções ocupam 99,95\% do tempo do código original
+(Fig.~\ref{fig:hotspots}, Anexo~C): \texttt{Potential} (66,5\%) e
+\texttt{computeAccelerations} (33,4\%). Ambas percorrem todos os pares de átomos.
+\texttt{Potential} demora o dobro porque visita cada par duas vezes e chama as funções
+lentas \texttt{pow} e \texttt{sqrt} em cada visita, enquanto o ciclo das forças visita
+cada par uma vez.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_hotspots.pdf}
+\caption{Perfil do código original (325\,s): fração de ciclos por função.}
+\label{fig:hotspots}
+\end{figure}
+
+Dentro de um passo, as forças precisam das novas posições, e as velocidades, os
+ressaltos e as energias precisam das novas forças, por isso estas fases mantêm a ordem.
+Já \texttt{Potential} lê as mesmas posições que o ciclo das forças, o que permite
+juntar os dois cálculos numa só passagem (Sec.~IV).
+
+%=====================================================================
+\section{Escolha da Paralelização}
+%=====================================================================
+Só os ciclos sobre os pares têm trabalho suficiente para dividir pelas threads: o resto
+do programa vale 0,05\% do tempo. Em \texttt{Potential}, cada par apenas soma um valor
+à energia total, e uma redução OpenMP torna essa soma segura. O ciclo das forças é mais
+difícil: a força de cada par é somada aos \emph{dois} átomos (3.ª lei de Newton), por
+isso duas threads podem atualizar o mesmo átomo ao mesmo tempo e perder uma das somas
+(\emph{data race}). Comparámos três soluções (Fig.~\ref{fig:variants}):
+
+\textbf{V1, cópias privadas} (\texttt{reduction(+:a)}): cada thread soma as forças numa
+cópia própria do vetor de acelerações (120\,KB), e as cópias são somadas no fim.
+\textbf{V2, operações atómicas}: um só vetor partilhado, e cada atualização é
+\texttt{atomic}. \textbf{V3, sem a 3.ª lei}: cada thread calcula a força total apenas
+dos seus átomos, pelo que nenhum átomo é escrito por duas threads, mas cada par é
+calculado duas vezes.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_variants.pdf}
+\caption{Alternativas do ciclo das forças (\texttt{-O3 -ffast-math},
+\texttt{static,1}); aceleração face ao original entre parênteses.}
+\label{fig:variants}
+\end{figure}
+
+A V1 foi a mais rápida: 7,24\,s a 48 threads ($45\times$, 94\% de eficiência). A V2 foi
+4,8 vezes mais lenta e, de 16 para 48 threads, acelerou só $2,2\times$ (o ideal seria
+$3\times$), porque as operações atómicas obrigam as threads a esperar umas pelas outras. A V3 não tem esperas, mas faz
+mais trabalho: como o ciclo das forças é um terço do tempo, duplicá-lo dá cerca de
+1,33 vezes o tempo da V1, e medimos 1,34. Escolhemos a V1 como base.
+
+%=====================================================================
+\section{Otimizações}
+%=====================================================================
+A partir da V1 fizemos melhorias sucessivas, todas comparadas no mesmo \emph{job}
+(Fig.~\ref{fig:versions}, 48 threads). A \textbf{V1.0} é a V1 com \texttt{Potential}
+também paralelo. A \textbf{V1.1} passa a visitar cada par uma só vez em
+\texttt{Potential} e calcula a energia sem \texttt{pow} nem \texttt{sqrt}
+($2,4\times$ mais rápida). A \textbf{V1.2} faz o mesmo no cálculo da força, que passa a
+usar só multiplicações e uma divisão ($1,48\times$). A \textbf{V1.3} calcula a energia
+dentro do ciclo das forças, evitando uma segunda passagem por todos os pares
+($1,12\times$). Com uma thread, o tempo desce de 325\,s para 81,6\,s.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_versions.pdf}
+\caption{Evolução das versões a 48 threads, todas medidas no mesmo \emph{job}.}
+\label{fig:versions}
+\end{figure}
+
+\textbf{V1.4: distribuição do trabalho e das threads.} Como cada par é visitado uma
+vez, as primeiras iterações do ciclo têm muito mais pares do que as últimas. Com
+\texttt{static}, cada thread recebe um bloco seguido de iterações e a primeira fica com
+quase o dobro do trabalho médio (3,50\,s). Com \texttt{dynamic,16}, cada thread livre
+vai buscando grupos de 16 iterações, o que equilibra o trabalho (1,83\,s, o melhor
+escalonamento testado). Fixar cada thread a um núcleo, espalhadas pelos 4 grupos de
+núcleos (\texttt{OMP\_PLACES=cores}, \texttt{OMP\_PROC\_BIND=spread}), deu 1,81\,s e
+os tempos mais estáveis. Deixar as threads adormecer entre passos (espera
+\texttt{passive}) custou 12\% (Anexo~B). A V1.4 junta \texttt{dynamic,16} no código com
+a afinidade no Makefile, e foi 4\% mais rápida do que a V1.3 (1,82 vs.\ 1,89\,s,
+$179\times$ o original); o \texttt{make run} demora 1,84\,s.
+
+%=====================================================================
+\section{Escalabilidade e Validação}
+%=====================================================================
+A escalabilidade forte foi medida de 1 a 48 threads, com 3 execuções por ponto
+(Fig.~\ref{fig:scaling}, Anexo~A). Calculámos $S(p)=T_1/T_p$ e a eficiência
+$E(p)=S(p)/p$. Até 24 threads todas as versões ficam acima de 96\% de eficiência. A 48
+threads, $S$ sobe de 40,1 (V1.1) para 43,5 (V1.3) e 44,6 na V1.4 (93\% de eficiência,
+1,80\,s, $181\times$ o original). A parte sequencial do programa (0,05\%) é demasiado
+pequena para explicar a perda: com mais threads, cresce o custo de somar as cópias
+privadas (uma por thread em cada passo) e de distribuir o trabalho. O escalonamento
+dinâmico e a fixação das threads da V1.4 recuperam parte dessa perda.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_scaling.pdf}
+\caption{Escalabilidade forte: aceleração face à execução com uma thread de cada
+versão.}
+\label{fig:scaling}
+\end{figure}
+
+No código final existe uma só região paralela, e as duas escritas partilhadas
+(acelerações e energia potencial) são reduções OpenMP; as posições são apenas lidas
+(Anexo~D). Todas as execuções, de 1 a 48 threads, produziram as mesmas médias que o
+programa original. Estes testes confirmam a consistência dos resultados, mas não
+substituem uma ferramenta de deteção de \emph{data races}.
+
+%=====================================================================
+\section{Conclusões}
+%=====================================================================
+Cópias privadas das acelerações foram a melhor forma de evitar a \emph{data race} no
+cálculo das forças, à frente das operações atómicas ($4,8\times$ mais lentas) e do
+cálculo repetido ($1,34\times$). A maior parte do ganho veio de fazer menos trabalho por
+par (de 325\,s para 81,6\,s com uma thread), e o resto de uma escalabilidade quase
+linear (93\% de eficiência a 48 threads). Para ir mais longe, seria preciso vetorizar o
+ciclo sobre os pares ou usar vários nós com MPI.
+
+\begin{thebibliography}{2}
+\bibitem{md} J. J. Foley IV \emph{et al.}, ``MolecularDynamics: simple molecular
+dynamics,'' \url{https://github.com/FoleyLab/MolecularDynamics}.
+\bibitem{omp} OpenMP ARB, \emph{OpenMP API Specification 5.2}, 2021.
+\end{thebibliography}
+
+%=====================================================================
+% Annexes (outside the 2-page limit)
+%=====================================================================
+\clearpage
+\appendices
+
+\section{Medições}
+As medições foram feitas no Deucalion com os \emph{scripts} Slurm da pasta
+\texttt{benchmarks/} do repositório. Os resultados originais estão em
+\texttt{results/raw/} e as tabelas calculadas a partir deles em \texttt{results/data/}.
+
+\begin{table}[h]
+\caption{Escalabilidade forte, média de 3 execuções (s). V1.1--V1.3: \texttt{static,1},
+sem afinidade; V1.4: \texttt{dynamic,16}, \texttt{spread} (\emph{job} separado).}
+\label{tab:scaling}
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{V1,1} & \multicolumn{2}{c}{V1,2} & \multicolumn{2}{c}{V1,3}
+ & \multicolumn{2}{c}{V1,4} \\
+$p$ & $T_p$ & $E$ (\%) & $T_p$ & $E$ (\%) & $T_p$ & $E$ (\%) & $T_p$ & $E$ (\%) \\
+\midrule
+1  & 133,18 & 100,0 & 91,28 & 100,0 & 81,60 & 100,0 & 80,35 & 100,0 \\
+2  & 66,94 & 99,5 & 45,94 & 99,4 & 40,64 & 100,4 & 40,05 & 100,3 \\
+4  & 33,43 & 99,6 & 22,95 & 99,4 & 20,32 & 100,4 & 20,01 & 100,4 \\
+8  & 16,76 & 99,3 & 11,52 & 99,1 & 10,18 & 100,2 & 10,05 & 100,0 \\
+12 & 11,21 & 99,0 & 7,70 & 98,7 & 6,86 & 99,1 & 6,74 & 99,4 \\
+16 & 8,44 & 98,7 & 5,81 & 98,3 & 5,15 & 99,1 & 5,07 & 99,0 \\
+24 & 5,67 & 97,8 & 3,92 & 96,9 & 3,49 & 97,3 & 3,43 & 97,7 \\
+32 & 4,32 & 96,3 & 3,02 & 94,6 & 2,68 & 95,1 & 2,61 & 96,3 \\
+48 & 3,32 & 83,5 & 2,15 & 88,5 & 1,87 & 90,7 & 1,80 & 93,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Eficiências ligeiramente acima de 100\% com 2 a 8 threads são variação normal entre
+execuções. A Fig.~\ref{fig:versions} vem de um só \emph{job}: o código original uma vez
+(325,9\,s) e depois V1.0--V1.4 a 48 threads, 5 execuções alternadas de cada, todas com
+o resultado correto. Médias: V1.0 7,61\,s (uma execução demorou 9,46\,s; sem ela, 7,14\,s),
+V1.1 3,14\,s, V1.2 2,13\,s, V1.3 1,89\,s e V1.4 1,82\,s. As variantes V1--V3
+(Fig.~\ref{fig:variants}) são médias de 2 execuções.
+
+\section{Escalonamento, Afinidade e Política de Espera (V1.3, 48 threads)}
+Cada parâmetro foi alterado isoladamente, com 3 execuções cada; os restantes ficaram em
+\texttt{static,1}, sem afinidade e com a política de espera por omissão. Os ganhos de
+cada parâmetro não se somam necessariamente.
+
+\begin{table}[h]
+\caption{Parâmetros de execução, tempo médio (s) e intervalo.}
+\label{tab:tuning}
+\centering\footnotesize
+\begin{tabular}{llrr}
+\toprule
+Parâmetro & Valor & Média & Intervalo \\
+\midrule
+Escalonamento & \texttt{static,1} & 1,929 & 1,872--1,965 \\
+ & \texttt{static} & 3,498 & 3,468--3,551 \\
+ & \texttt{static,4} & 1,912 & 1,887--1,935 \\
+ & \texttt{dynamic,4} & 1,841 & 1,820--1,872 \\
+ & \texttt{dynamic,16} & \textbf{1,832} & 1,819--1,842 \\
+ & \texttt{guided} & 3,424 & 3,415--3,438 \\
+\midrule
+Afinidade & nenhuma & 1,888 & 1,872--1,907 \\
+(\texttt{cores}) & \texttt{close} & 1,832 & 1,813--1,843 \\
+ & \texttt{spread} & \textbf{1,808} & 1,805--1,812 \\
+\midrule
+Pol.\ de espera & omissão & 1,911 & 1,863--1,936 \\
+ & \texttt{passive} & 2,149 & 2,112--2,194 \\
+ & \texttt{active} & \textbf{1,836} & 1,801--1,876 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O \texttt{guided} começa com blocos grandes, como o \texttt{static}, e fica igualmente
+desequilibrado. Num teste direto, no mesmo \emph{job} e com 5 execuções cada, a V1.3
+(\texttt{static,1}, sem afinidade) demorou 1,985\,s e a V1.4 1,829\,s (7,8\% menos);
+juntar \texttt{OMP\_WAIT\_POLICY=active} à V1.4 deu 1,827\,s, sem ganho claro. O
+\texttt{make run} da V1.4 demorou 1,842\,s (3 execuções). Os tempos variam alguns
+pontos percentuais entre \emph{jobs}, por isso só comparamos versões medidas no mesmo
+\emph{job}.
+
+\section{Perfil do Código Original}
+\texttt{perf stat}: 325,24\,s, $6,50\times10^{11}$ ciclos a 2\,GHz,
+$2,17\times10^{11}$ instruções, 0,33 instruções por ciclo. \texttt{perf record} (326\,mil
+amostras): \texttt{Potential} 66,53\%, \texttt{computeAccelerations} 33,42\%, restante
+0,05\%.
+
+\section{Código Final e Validação}
+A única região paralela da V1.4 (\texttt{src/MD.cpp}):
+{\small
+\begin{verbatim}
+#pragma omp parallel for reduction(+:a) \
+        reduction(+:potentialSum) \
+        schedule(dynamic,16)
+for (int i = 0; i < N-1; i++)
+  for (int j = i+1; j < N; j++) { ... }
+\end{verbatim}}
+\textbf{Verificação de \emph{data races}.} As variáveis usadas no ciclo são de três
+tipos: temporárias declaradas dentro do ciclo (privadas de cada thread); as posições e
+$N$, partilhadas mas apenas lidas; e as acelerações e a soma da energia, escritas por
+todas as threads e por isso reduções. Pôr as acelerações a zero antes do ciclo e guardar
+a energia depois dele é feito por uma só thread. Todos os \emph{benchmarks} imprimem as
+médias finais, e todas coincidem com as do programa original.
+
+O Makefile compila com \texttt{-O3 -ffast-math -march=native -fopenmp} e define
+\texttt{OMP\_NUM\_THREADS=48}, \texttt{OMP\_PLACES=cores} e
+\texttt{OMP\_PROC\_BIND=spread} (com \texttt{?=}, para poderem ser alterados).
+Todas as versões, variantes, \emph{scripts} e gráficos estão no repositório do projeto.
+
+\end{document}

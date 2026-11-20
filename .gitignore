@@ -8,10 +8,9 @@ cp_traj.xyz
 perf.data*
 __pycache__/
 
-# The report is kept local only (not committed)
-report/
-
 make_submission.sh
+
+/submission/
 
 # Local editor settings
 .vscode/

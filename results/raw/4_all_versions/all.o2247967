@@ -1,0 +1,31 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+== 1) original sequential code ==
+version=v0 rep=1 time_ms=325924 check=ok
+== 2) V1.0-V1.4, 48 threads ==
+version=v1_0 rep=1 time_ms=7173 check=ok
+version=v1_1 rep=1 time_ms=3082 check=ok
+version=v1_2 rep=1 time_ms=2123 check=ok
+version=v1_3 rep=1 time_ms=1876 check=ok
+version=v1_4 rep=1 time_ms=1832 check=ok
+version=v1_0 rep=2 time_ms=7102 check=ok
+version=v1_1 rep=2 time_ms=3028 check=ok
+version=v1_2 rep=2 time_ms=2112 check=ok
+version=v1_3 rep=2 time_ms=1891 check=ok
+version=v1_4 rep=2 time_ms=1827 check=ok
+version=v1_0 rep=3 time_ms=7143 check=ok
+version=v1_1 rep=3 time_ms=3151 check=ok
+version=v1_2 rep=3 time_ms=2095 check=ok
+version=v1_3 rep=3 time_ms=1941 check=ok
+version=v1_4 rep=3 time_ms=1812 check=ok
+version=v1_0 rep=4 time_ms=7148 check=ok
+version=v1_1 rep=4 time_ms=3085 check=ok
+version=v1_2 rep=4 time_ms=2164 check=ok
+version=v1_3 rep=4 time_ms=1873 check=ok
+version=v1_4 rep=4 time_ms=1812 check=ok
+version=v1_0 rep=5 time_ms=9459 check=ok
+version=v1_1 rep=5 time_ms=3369 check=ok
+version=v1_2 rep=5 time_ms=2142 check=ok
+version=v1_3 rep=5 time_ms=1874 check=ok
+version=v1_4 rep=5 time_ms=1811 check=ok
+done

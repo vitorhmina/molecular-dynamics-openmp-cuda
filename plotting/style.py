@@ -49,9 +49,17 @@ def time_axis(ax, xlabel, log=True, xmax=2000):
     grid(ax)
 
 
+DECIMAL_COMMA = False   # set to True while drawing the Portuguese copy of a figure
+
+
+def dec(text):
+    """A formatted number with the decimal mark of the current language (comma in pt-PT)."""
+    return text.replace(".", ",") if DECIMAL_COMMA else text
+
+
 def seconds(t):
     """Value label: 2 decimals below 10 s, 1 decimal below 100 s, none above."""
-    return f"{t:.2f} s" if t < 10 else f"{t:.1f} s" if t < 100 else f"{t:.0f} s"
+    return dec(f"{t:.2f} s" if t < 10 else f"{t:.1f} s" if t < 100 else f"{t:.0f} s")
 
 
 def bars(ax, labels, runs, color=BAR, height=0.6, extra=None, log=True):
@@ -69,9 +77,16 @@ def bars(ax, labels, runs, color=BAR, height=0.6, extra=None, log=True):
     ax.invert_yaxis()
 
 
+PNG_DIR = None   # set by make_figures.py: English figures are also saved there as PNG (README)
+
+
 def save(fig, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     # no bbox_inches='tight': keeps the exact column width. No creation date, so rebuilding
     # the same data gives an identical file (no spurious git changes).
     fig.savefig(path, metadata={"CreationDate": None})
+    if PNG_DIR is not None and path.parent.name == "en":
+        PNG_DIR.mkdir(parents=True, exist_ok=True)
+        fig.savefig(PNG_DIR / path.with_suffix(".png").name, dpi=200, facecolor="white",
+                    metadata={"Software": None})
     plt.close(fig)

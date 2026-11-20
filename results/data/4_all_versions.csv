@@ -1,0 +1,7 @@
+version,change,runs,mean_s,min_s,max_s,speedup_vs_original
+original,"sequential code, 1 thread",1,325.924,,,1
+V1.0,variant 1 + parallel Potential,5,7.605,7.102,9.459,42.9
+V1.1,"Potential: each pair once, no pow",5,3.143,3.028,3.369,103.7
+V1.2,"force loop: no pow, one division",5,2.127,2.095,2.164,153.2
+V1.3,energy computed in the force loop,5,1.891,1.873,1.941,172.4
+V1.4,"dynamic,16 + threads pinned",5,1.819,1.811,1.832,179.2
