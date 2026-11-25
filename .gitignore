@@ -8,10 +8,6 @@ cp_traj.xyz
 perf.data*
 __pycache__/
 
-make_submission.sh
-
-/submission/
-
 # Local editor settings
 .vscode/
 

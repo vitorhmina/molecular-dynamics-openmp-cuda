@@ -1,0 +1,3 @@
+binary,force_loop_pct,end_of_loop_wait_pct,lock_wait_pct,rest_pct
+md_v1_4,94.24,3.67,1.62,0.47
+md_v1_9,79.51,11.75,6.78,1.96

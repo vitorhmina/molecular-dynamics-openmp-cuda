@@ -1,0 +1,31 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+original last line:   1.0000e-12          153.39884091    157203191.80025804        8096.63469410       -51311.54755276       -43214.91285866 
+== busiest processes on the node before the runs ==
+%CPU USER     COMMAND
+ 3.7 root     node_exporter
+ 0.9 root     NetworkManager
+ 0.2 dbus     dbus-daemon
+ 0.1 telegraf telegraf
+ 0.1 root     slurmstepd
+version=v1_8_512 rep=1 time_ms=1169 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_fast rep=1 time_ms=600 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_512 rep=1 time_ms=714 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_fast rep=1 time_ms=511 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_512 rep=2 time_ms=1139 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_fast rep=2 time_ms=600 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_512 rep=2 time_ms=1063 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_fast rep=2 time_ms=620 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_512 rep=3 time_ms=1139 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_fast rep=3 time_ms=601 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_512 rep=3 time_ms=714 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_fast rep=3 time_ms=511 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_512 rep=4 time_ms=1140 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_fast rep=4 time_ms=601 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_512 rep=4 time_ms=714 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_fast rep=4 time_ms=511 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_512 rep=5 time_ms=1141 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_fast rep=5 time_ms=598 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_512 rep=5 time_ms=714 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_fast rep=5 time_ms=528 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+done

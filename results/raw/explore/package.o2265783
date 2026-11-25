@@ -1,0 +1,11 @@
+package: ../versions/v1_9_tuned_simd
+files: ./inputdata.txt ./Makefile ./src/MD.cpp 
+== first 'make run' in a clean folder (compile + run) ==
+g++ -O3 -ffast-math -fopenmp -mcpu=a64fx -msve-vector-bits=512 -mlow-precision-div --param=aarch64-double-recp-precision=3 src/MD.cpp -lm -o md
+make run (clean) time_ms=3214 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+make run rep=1 time_ms=506 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+make run rep=2 time_ms=507 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+make run rep=3 time_ms=507 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+make run rep=4 time_ms=509 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+make run rep=5 time_ms=542 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+done

@@ -1,0 +1,97 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+asm v1_5_vla.s: fdiv=25 frecpe=0 frecps=0 faddv=16 fadda=0 whilelo=37
+asm v1_5_512.s: fdiv=22 frecpe=0 frecps=0 faddv=16 fadda=0 whilelo=43
+asm v1_5_fast.s: fdiv=0 frecpe=18 frecps=54 faddv=16 fadda=0 whilelo=43
+asm v1_9_vla.s: fdiv=22 frecpe=0 frecps=0 faddv=16 fadda=0 whilelo=46
+asm v1_9_512.s: fdiv=21 frecpe=0 frecps=0 faddv=16 fadda=0 whilelo=47
+asm v1_9_fast.s: fdiv=0 frecpe=17 frecps=51 faddv=16 fadda=0 whilelo=47
+original last line:   1.0000e-12          153.39884091    157203191.80025804        8096.63469410       -51311.54755276       -43214.91285866 
+== busiest processes on the node before the runs ==
+%CPU USER     COMMAND
+ 3.7 root     node_exporter
+ 0.9 root     NetworkManager
+ 0.2 dbus     dbus-daemon
+ 0.1 telegraf telegraf
+ 0.0 root     systemd
+version=v1_0_fast rep=1 time_ms=4844 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_1_fast rep=1 time_ms=2346 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_2_fast rep=1 time_ms=2105 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_3_fast rep=1 time_ms=2065 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_4 rep=1 time_ms=1799 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_4_fast rep=1 time_ms=2510 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_5_512 rep=1 time_ms=1094 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_5_fast rep=1 time_ms=541 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_6_512 rep=1 time_ms=639 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_6_fast rep=1 time_ms=414 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_7_512 rep=1 time_ms=605 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_7_fast rep=1 time_ms=379 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_512 rep=1 time_ms=2434 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_fast rep=1 time_ms=2495 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_512 rep=1 time_ms=714 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_fast rep=1 time_ms=511 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_0_fast rep=2 time_ms=5342 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_1_fast rep=2 time_ms=2352 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_2_fast rep=2 time_ms=2103 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_3_fast rep=2 time_ms=2095 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_4 rep=2 time_ms=1795 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_4_fast rep=2 time_ms=2088 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_5_512 rep=2 time_ms=1093 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_5_fast rep=2 time_ms=536 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_6_512 rep=2 time_ms=1131 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_6_fast rep=2 time_ms=414 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_7_512 rep=2 time_ms=605 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_7_fast rep=2 time_ms=380 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_512 rep=2 time_ms=2434 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_fast rep=2 time_ms=2457 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_512 rep=2 time_ms=713 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_fast rep=2 time_ms=512 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_0_fast rep=3 time_ms=4831 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_1_fast rep=3 time_ms=2856 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_2_fast rep=3 time_ms=2107 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_3_fast rep=3 time_ms=2067 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_4 rep=3 time_ms=1795 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_4_fast rep=3 time_ms=2090 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_5_512 rep=3 time_ms=1121 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_5_fast rep=3 time_ms=537 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_6_512 rep=3 time_ms=639 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_6_fast rep=3 time_ms=414 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_7_512 rep=3 time_ms=606 check=ok digits T=11/11 P=17/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_7_fast rep=3 time_ms=379 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_512 rep=3 time_ms=2927 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_fast rep=3 time_ms=2459 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_512 rep=3 time_ms=713 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_fast rep=3 time_ms=511 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_0_fast rep=4 time_ms=4830 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_1_fast rep=4 time_ms=4328 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_2_fast rep=4 time_ms=2617 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_3_fast rep=4 time_ms=2083 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_4 rep=4 time_ms=1797 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_4_fast rep=4 time_ms=2091 check=ok digits T=11/11 P=14/17 KE=11/12 PE=13/13 TE=12/13 relerr=1.2e-12
+version=v1_5_512 rep=4 time_ms=1110 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_5_fast rep=4 time_ms=540 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_6_512 rep=4 time_ms=639 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_6_fast rep=4 time_ms=414 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_7_512 rep=4 time_ms=605 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_7_fast rep=4 time_ms=379 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_512 rep=4 time_ms=2430 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_fast rep=4 time_ms=2907 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_512 rep=4 time_ms=714 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_fast rep=4 time_ms=513 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_0_fast rep=5 time_ms=4834 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_1_fast rep=5 time_ms=2345 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_2_fast rep=5 time_ms=2103 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_3_fast rep=5 time_ms=2406 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_4 rep=5 time_ms=1900 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_4_fast rep=5 time_ms=2089 check=ok digits T=11/11 P=14/17 KE=11/12 PE=13/13 TE=12/13 relerr=1.2e-12
+version=v1_5_512 rep=5 time_ms=1097 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_5_fast rep=5 time_ms=536 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_6_512 rep=5 time_ms=639 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_6_fast rep=5 time_ms=414 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_7_512 rep=5 time_ms=606 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_7_fast rep=5 time_ms=379 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_512 rep=5 time_ms=2433 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_8_fast rep=5 time_ms=2459 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_512 rep=5 time_ms=714 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v1_9_fast rep=5 time_ms=510 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+done

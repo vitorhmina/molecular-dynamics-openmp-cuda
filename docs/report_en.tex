@@ -1,0 +1,275 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+% a little less space between the figures and the text (three figures on page 2)
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+
+\graphicspath{{figures/en/}}   % copied here by plotting/make_figures.py
+
+% Red marker for values that still depend on a pending run. Remove all before submitting.
+\newcommand{\pending}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+
+\title{OpenMP Parallelization of a Lennard-Jones Molecular Dynamics Simulation on Deucalion (A64FX)}
+
+\author{
+  \IEEEauthorblockN{Bruna Pa\c{c}o (AE9976)}
+  \IEEEauthorblockA{\textit{Universidade do Minho}\\
+  Braga, Portugal\\
+  ae9976@alunos.uminho.pt}
+  \and
+  \IEEEauthorblockN{V\'{\i}tor Mina (PG64044)}
+  \IEEEauthorblockA{\textit{Universidade do Minho}\\
+  Braga, Portugal\\
+  pg64044@alunos.uminho.pt}
+}
+
+\maketitle
+
+\begin{abstract}
+We used OpenMP to speed up a molecular dynamics simulation of 5000 argon atoms on a
+48-core A64FX node of Deucalion. The final version splits the pairs of atoms among the
+threads with private copies of the forces, and each thread computes 8 pairs per
+instruction: 0.51\,s against 326\,s for the original ($638\times$), with the same results.
+\end{abstract}
+
+\begin{IEEEkeywords}
+OpenMP, molecular dynamics, strong scaling, SIMD, A64FX
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Case Study and Methodology}
+%=====================================================================
+The program~\cite{md} simulates $N=5000$ argon atoms in a closed box (100\,K) for 200
+time steps of 5\,fs. Every two atoms push each other away when very close and
+attract weakly further apart (Lennard-Jones). No pair is ignored, however far apart, so
+every step goes over all 12.5 million pairs: twice the atoms means four times the work.
+Each step moves the atoms, recomputes the forces for the new positions
+(\texttt{computeAccelerations}) and updates the velocities; atoms bounce off the walls,
+which gives the pressure.
+
+Positions, velocities and accelerations (120\,KB each) fit in the cache, and each pair
+needs about 30 operations and one division, so the program is limited by
+\emph{computation}, not memory: what pays off is fewer operations per pair, more cores,
+and several pairs per instruction.
+
+We used one A64FX node (48 cores in 4 groups of 12, 2\,GHz, 512-bit vectors) and GCC
+15.2.0, timing the whole program.
+
+%=====================================================================
+\section{Hot Spots and Dependencies}
+%=====================================================================
+We started by measuring where the original spends its time. \texttt{perf} shows two
+functions with 99.95\% of it: \texttt{Potential} (66.5\%) and
+\texttt{computeAccelerations} (33.4\%), both loops over all pairs. \texttt{Potential}
+takes twice as long because it visits each pair twice and calls the slow \texttt{pow} and
+\texttt{sqrt}: 258 cycles per pair, at only 0.33 instructions per cycle
+(Fig.~\ref{fig:perf}). Each step needs the positions computed in the previous one, so the steps cannot run at
+the same time: the threads must share the pairs within each step. \texttt{Potential} also reads the same positions as the
+force loop, so one pass can compute both.
+
+%=====================================================================
+\section{Alternatives for Parallelism}
+%=====================================================================
+The work worth splitting is in the loops over pairs (the rest is 0.05\%), at two levels:
+\emph{among threads}, each taking a share of the atoms, and \emph{within a thread}, with
+vector (SIMD) instructions computing several pairs at once (8 on the A64FX).
+In \texttt{Potential}, each pair only adds to the energy: a reduction makes it safe. In the
+force loop, splitting the original loop among threads causes a problem: each pair's
+force is added to \emph{both} atoms (Newton's third law), so two threads can update the same atom at once and lose an addition (a data race). We tested three ways
+to avoid it: \textbf{V1}, each thread adds its forces to a private copy of the
+accelerations, and the copies are added once per step; \textbf{V2}, one shared table
+with \texttt{atomic} additions, so threads that reach the same atom wait; \textbf{V3}, no third
+law: each thread computes the full force on its own atoms, so nothing is shared, but
+every pair is computed twice. We implemented the three
+(Table~\ref{tab:variants}). At 48 threads V1 took 7.24\,s, V2 34.48\,s and V3 9.69\,s.
+
+\begin{table}[!h]
+\caption{Force-loop alternatives: time (s) and gain from 16 to 48 threads.}
+\label{tab:variants}
+\centering\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+ & 16 threads & 48 threads & 16$\to$48 (ideal $3\times$) \\
+\midrule
+V1 private copies & 20.56 & \textbf{7.24} & $2.84\times$ \\
+V2 atomic & 76.31 & 34.48 & $2.21\times$ \\
+V3 no third law & 27.37 & 9.69 & $2.82\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Choice by Scalability}
+%=====================================================================
+To choose, we measured how much each variant gains from 16 to 48 threads: with three
+times the threads, the ideal is $3\times$. V1 gained $2.84\times$ and V3 $2.82\times$,
+close to ideal; V2 only $2.21\times$, because the more threads, the more they wait for
+each other. V1 and V3 scale alike, but V3 does every pair twice,
+while V1's only extra cost is adding one copy per thread per step. We chose V1 and
+optimized it in the next steps.
+
+%=====================================================================
+\section{Implementation and Optimization}
+%=====================================================================
+We started with V1.0: V1 with \texttt{Potential}
+also split among the threads, 7.6\,s ($43\times$). As the profile had shown,
+\texttt{Potential} still did twice the work with \texttt{pow}: V1.1 visits each pair once,
+without \texttt{pow} or \texttt{sqrt} (3.1\,s). The force loop had the same slow
+operations: V1.2 leaves it with multiplications and one division (2.1\,s). Both loops now
+read the same positions, so V1.3 computes the energy in the force loop, one pass per step
+(1.9\,s).
+
+Next, the work had to be shared evenly (V1.4): since each pair is visited once, the first atom has 4999
+partners and the last only one. With \texttt{static} the thread holding the first atoms
+had almost twice the average pairs (3.50\,s), so we tested the schedules (Annex~\ref{ann:tuning}):
+\texttt{dynamic,16} mixes heavy and light atoms, and all threads finish their pairs
+together (1.83\,s, the best). Pinning the threads to
+cores, spread over the 4 groups, gave 1.81\,s and the most stable times.
+
+V1.4 still took 1.80\,s, at 39 instructions per pair (Fig.~\ref{fig:perf}), and the compiled force loop
+had no vector instructions; compiling for the A64FX (\texttt{-mcpu=a64fx}) changed
+nothing. In V1.5, with \texttt{omp simd}, each thread computes 8 partners of atom $i$ at
+once: they are different atoms, so their forces never collide, and atom $i$'s total is
+added once per row (1.16\,s). But GCC used 128-bit vectors,
+with 2 pairs; the option \texttt{-msve-vector-bits=512} tells it the A64FX's hold 8
+(0.71\,s). With the computation vectorized, the division (one per pair) became the
+slowest operation; we replaced it with a faster one (\texttt{-mlow-precision-div}) that
+keeps the original's digits: 0.51\,s (Fig.~\ref{fig:versions}). Without vectors, the
+change did not pay off: V1.4 went up to 2.09\,s.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\columnwidth]{fig_v2_versions.pdf}
+\caption{Speedup over the original (326\,s), 48 threads, median of 5 (dots).}
+\label{fig:versions}
+\end{figure}
+
+%=====================================================================
+\section{Performance Analysis}
+%=====================================================================
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_v2_perf.pdf}
+\caption{\texttt{perf stat} per pair and \texttt{perf record} with 48 threads.}
+\label{fig:perf}
+\end{figure}
+
+To see where each gain came from, we measured with \texttt{perf stat} the instructions
+and cycles per pair (Fig.~\ref{fig:perf}). The gains come from doing less work per pair:
+V1.4 removed the slow and repeated operations, and V1.5 handles 8 pairs per instruction.
+Time does not fall as much as the instruction count, because each vector instruction
+takes more cycles to complete. At 48 threads, \texttt{perf record} shows that V1.5 spends
+6.8\% of its time waiting for the lock that adds the copies one at a time, and 11.8\%
+waiting at the end of the loop.
+
+\newpage
+
+We also measured strong scaling, the same problem with more and more threads
+(Fig.~\ref{fig:scaling}, Annex~\ref{ann:scaling}). V1.5 is faster at every thread count, but the gap
+shrinks: $4.5\times$ with one thread, $3.5\times$ with 48, and efficiency drops from 94\% (V1.4) to 74\%
+(V1.5). V1.5 does not split the work worse: the time lost beyond a perfect split is
+similar (0.11 and 0.14\,s), but with faster computation it weighs 26\% instead of 6\%: the waiting in Fig.~\ref{fig:perf}.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\columnwidth]{fig_v2_scaling.pdf}
+\caption{Strong scaling over 1 thread (median of 3; dashed: ideal).}
+\label{fig:scaling}
+\end{figure}
+
+Beyond 48 threads, threads share cores and a paused one delays the whole step
+(V1.5: 0.80\,s with 64, 1.00\,s with 96), so the Makefile uses 48. On a 128-core x86 node V1.5 reaches
+0.32\,s but flattens at $39\times$: each extra thread adds a copy.
+
+To validate, we compared all 129 runs with the original: the averages are identical and,
+in the last step, only the pressure (14 of 17 digits) and the energies' last digit
+differ, because the threads add in a different order.
+
+%=====================================================================
+\section{Conclusions}
+%=====================================================================
+The final version is $638\times$ faster than the original, for three measured reasons: fewer instructions per pair
+($86\to39$), 48 cores ($45\times$), and 8 pairs per instruction ($3.5\times$ more at 48
+threads). For the
+simulation, 1\,ps of argon now takes 0.51\,s instead of 5.4\,min.
+
+\begin{thebibliography}{1}
+\bibitem{md} J. J. Foley IV \emph{et al.}, ``MolecularDynamics: simple molecular
+dynamics,'' \url{https://github.com/FoleyLab/MolecularDynamics}.
+\end{thebibliography}
+
+%=====================================================================
+% Annexes (outside the 2-page limit)
+%=====================================================================
+\clearpage
+\appendices
+
+\section{Scheduling, Binding and Wait Policy}\label{ann:tuning}
+On V1.3 with 48 threads, we changed one setting at a time, 3 runs each; the others
+stayed at \texttt{static,1}, no binding and the default wait policy.
+
+\begin{table}[h]
+\caption{Mean time (s) and range per setting.}
+\label{tab:tuning}
+\centering\small
+\begin{tabular}{llrr}
+\toprule
+Setting & Value & Mean & Range \\
+\midrule
+Schedule & \texttt{static,1} & 1.929 & 1.872--1.965 \\
+ & \texttt{static} & 3.498 & 3.468--3.551 \\
+ & \texttt{static,4} & 1.912 & 1.887--1.935 \\
+ & \texttt{dynamic,4} & 1.841 & 1.820--1.872 \\
+ & \texttt{dynamic,16} & \textbf{1.832} & 1.819--1.842 \\
+ & \texttt{guided} & 3.424 & 3.415--3.438 \\
+\midrule
+Binding & none & 1.888 & 1.872--1.907 \\
+(\texttt{cores}) & \texttt{close} & 1.832 & 1.813--1.843 \\
+ & \texttt{spread} & \textbf{1.808} & 1.805--1.812 \\
+\midrule
+Wait policy & default & 1.911 & 1.863--1.936 \\
+ & \texttt{passive} & 2.149 & 2.112--2.194 \\
+ & \texttt{active} & \textbf{1.836} & 1.801--1.876 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Strong Scaling on the A64FX}\label{ann:scaling}
+Median of 3 runs with $p$ threads: time $T_p$ (s) and efficiency $E$ = speedup / $p$
+(\%). With 64 and 96 threads there are more threads than cores.
+
+\begin{table}[h]
+\caption{Time and efficiency per thread count.}
+\label{tab:scaling}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrr}
+\toprule
+ & \multicolumn{2}{c}{V1.4} & \multicolumn{2}{c}{V1.5 (final)} \\
+$p$ & $T_p$ & $E$ & $T_p$ & $E$ \\
+\midrule
+1 & 80.830 & 100.0 & 18.056 & 100.0 \\
+2 & 40.114 & 100.8 & 9.124 & 98.9 \\
+4 & 20.027 & 100.9 & 4.613 & 97.9 \\
+8 & 10.050 & 100.5 & 2.351 & 96.0 \\
+12 & 6.739 & 100.0 & 1.599 & 94.1 \\
+16 & 5.071 & 99.6 & 1.226 & 92.0 \\
+24 & 3.424 & 98.4 & 0.858 & 87.7 \\
+32 & 2.603 & 97.0 & 0.680 & 83.0 \\
+48 & 1.796 & 93.8 & 0.511 & 73.6 \\
+64 & 2.389 & 52.9 & 0.795 & 35.5 \\
+96 & 2.483 & 33.9 & 1.004 & 18.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
