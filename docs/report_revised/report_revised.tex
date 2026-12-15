@@ -13,9 +13,11 @@
 \usepackage{url}
 % a little less space between the figures and the text (three figures on page 2)
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
 
-\graphicspath{{figures/pt/}}   % copied here by plotting/make_figures.py
+\graphicspath{{../figures/pt/}}   % copied here by plotting/make_figures.py
 
 % Red marker for values that still depend on a pending run. Remove all before submitting.
 \newcommand{\pending}[1]{\textcolor{red}{[#1]}}
@@ -51,7 +53,7 @@
 Utilizámos OpenMP para acelerar uma simulação de dinâmica molecular com 5000 átomos de
 árgon num nó A64FX de 48 núcleos do Deucalion. A versão final divide os pares de átomos
 pelas threads, com cópias privadas das forças, e cada thread calcula 8 pares por
-instrução: 0,51\,s contra 326\,s do original ($638\times$), com os mesmos resultados.
+instrução: 0,51\,s contra 326\,s do original ($638\times$), com os mesmos resultados. Um modelo simples prevê o tempo para 48 threads com um erro inferior a 3\%.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -70,8 +72,7 @@ paredes, o que dá a pressão.
 
 Posições, velocidades e acelerações (120\,KB cada) cabem na cache, e cada par precisa de
 cerca de 30 operações e uma divisão: o programa é limitado pelo
-\emph{cálculo}, não pela memória: compensa menos operações por par, mais núcleos e
-vários pares por instrução.
+\emph{cálculo}, não pela memória.
 
 Usámos um nó A64FX (48 núcleos em 4 grupos de 12, 2\,GHz, vetores de 512 bits) e GCC
 15.2.0, medindo o tempo total.
@@ -84,9 +85,9 @@ com 99,95\%: \texttt{Potential} (66,5\%) e \texttt{computeAccelerations}
 (33,4\%), ambas ciclos sobre todos os pares. \texttt{Potential} demora o dobro porque
 visita cada par duas vezes e chama as funções lentas \texttt{pow} e \texttt{sqrt}: 258
 ciclos por par, com só 0,33 instruções por ciclo (Fig.~\ref{fig:perf}). Cada passo
-precisa das posições do anterior, por isso os passos não correm ao mesmo tempo: as
-threads dividem os pares de cada passo. \texttt{Potential} lê ainda as
-mesmas posições que o ciclo das forças, que pode calcular ambos.
+precisa das posições do anterior, por isso as threads dividem os pares dentro de cada passo.
+\texttt{Potential} lê as mesmas posições que o ciclo das forças, que pode calcular ambos.
+
 
 %=====================================================================
 \section{Alternativas de Paralelismo}
@@ -99,61 +100,62 @@ original pelas threads cria um problema: cada par soma a força aos \emph{dois} 
 (3.ª lei de Newton), e duas threads podem atualizar o mesmo átomo ao mesmo tempo e perder uma soma (\emph{data race}). Testámos três formas de o evitar: \textbf{V1}, cada thread soma as forças numa cópia
 privada das acelerações, e as cópias são somadas uma vez por passo; \textbf{V2}, uma
 tabela partilhada com somas \texttt{atomic}: threads no mesmo átomo esperam; \textbf{V3}, sem a 3.ª lei: cada thread calcula a força
-total só dos seus átomos, sem partilha, mas cada par é calculado duas vezes. Implementámos as três
-(Tabela~\ref{tab:variants}). Com 48 threads a V1 demorou 7,24\,s, a V2 34,48\,s e a V3 9,69\,s.
+total só dos seus átomos, sem partilha, mas cada par é calculado duas vezes. Implementámos
+as três e comparámo-las com o cálculo otimizado da Secção~\ref{sec:opt}
+(Tabela~\ref{tab:variants}), para que um cálculo lento não escondesse o custo de cada uma.
 
 \begin{table}[!h]
-\caption{Alternativas do ciclo das forças: tempo (s) e ganho de 16 para 48 threads.}
+\caption{Alternativas do ciclo das forças: tempo (s) por número de threads e ganho de 12 para 48 (ideal $4\times$).}
 \label{tab:variants}
 \centering\footnotesize
-\begin{tabular}{lrrr}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
 \toprule
- & 16 threads & 48 threads & 16$\to$48 (ideal $3\times$) \\
+ & 12 threads & 24 threads & 48 threads & 12$\to$48 \\
 \midrule
-V1 cópias privadas & 20,56 & \textbf{7,24} & $2,84\times$ \\
-V2 atómicas & 76,31 & 34,48 & $2,21\times$ \\
-V3 sem a 3.ª lei & 27,37 & 9,69 & $2,82\times$ \\
+V1 cópias privadas & 1,60 & 0,85 & \textbf{0,51} & $3,13\times$ \\
+V2 atómicas & 18,03 & 10,21 & 5,94 & $3,03\times$ \\
+V3 sem a 3.ª lei & 1,93 & 0,99 & 0,53 & $3,61\times$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+
 %=====================================================================
 \section{Escolha pela Escalabilidade}
 %=====================================================================
-Para escolher, medimos quanto cada variante ganha ao passar de 16 para 48 threads: com o
-triplo das threads, o ideal seria $3\times$. A V1 ganhou $2,84\times$ e a V3
-$2,82\times$, quase o ideal; a V2 só $2,21\times$, porque quanto mais threads, mais
-esperam umas pelas outras. A V1 e a V3 escalam de forma igual, mas a V3 calcula cada
-par duas vezes, e o único custo extra da V1 é somar uma cópia por thread em cada passo.
-Escolhemos a V1 e otimizámo-la nos passos seguintes.
+Para escolher, medimos o tempo de cada variante e quanto ganha ao passar de 12 para 48
+threads: com o quádruplo das threads, o ideal seria $4\times$. A V1 é a mais rápida com qualquer
+número de threads, com a V3 muito perto: 0,51 e 0,53\,s com 48. A V3 calcula o dobro dos
+pares, mas, com uma thread, só demora mais 21\%: o seu ciclo nunca escreve nos átomos
+parceiros e, ao contrário do da V1, lê cada coordenada da sua própria tabela. Também ganha
+mais ($3,61\times$ contra $3,13\times$), porque não tem cópias para somar. A V2 é mais de 11
+vezes mais lenta do que a V1: proteger cada soma obriga a calcular os pares um a um.
+Escolhemos a V1.
 
 %=====================================================================
-\section{Implementação e Otimização}
+\section{Implementação e Otimização}\label{sec:opt}
 %=====================================================================
-Começámos pela V1.0: a V1 com
-\texttt{Potential} também dividido pelas threads, 7,6\,s ($43\times$). Como o perfil
-mostrou, \texttt{Potential} ainda fazia o dobro do trabalho com \texttt{pow}: a V1.1
-visita cada par uma vez, sem \texttt{pow} nem \texttt{sqrt} (3,1\,s). O ciclo das forças
-tinha as mesmas operações lentas: a V1.2 deixa-o só com multiplicações e uma divisão
-(2,1\,s). Os dois ciclos liam as mesmas posições, por isso a V1.3 calcula a energia no
-ciclo das forças, uma passagem por passo (1,9\,s).
+Começámos pela V1.0: a V1 com \texttt{Potential} também dividido pelas threads, 7,2\,s ($46\times$).
+A V1.1 visita cada par de \texttt{Potential} uma vez, sem \texttt{pow} nem \texttt{sqrt}
+(3,1\,s); a V1.2 faz o mesmo ao ciclo das forças, só com multiplicações e uma
+divisão (2,1\,s); a V1.3 calcula nele a energia (1,9\,s).
 
-Depois, era preciso repartir bem o trabalho (V1.4): como cada par é visitado uma vez, o primeiro átomo
-tem 4999 parceiros e o último só um. Com \texttt{static} a thread dos primeiros átomos
-tinha quase o dobro dos pares (3,50\,s), por isso testámos os escalonamentos
-(Anexo~\ref{ann:tuning}): o \texttt{dynamic,16} mistura átomos pesados e leves, e todas as threads
-acabam os seus pares juntas (1,83\,s, o melhor). Fixar as threads aos núcleos, espalhadas pelos 4 grupos, deu 1,81\,s, mais estável.
+Depois, era preciso repartir bem o trabalho (V1.4): o primeiro átomo tem 4999 parceiros e o
+último só um, por isso, com \texttt{static}, uma thread tinha quase o dobro dos pares (3,50\,s).
+Dos escalonamentos testados (Anexo~\ref{ann:tuning}), o \texttt{dynamic,16}, que mistura
+átomos pesados e leves, foi o melhor (1,83\,s); fixar as threads aos núcleos, espalhadas
+pelos 4 grupos, deu 1,81\,s, mais estável.
 
 A V1.4 ainda levava 1,80\,s, com 39 instruções por par (Fig.~\ref{fig:perf}), e o ciclo das forças
 compilado não tinha instruções vetoriais; compilar para o A64FX (\texttt{-mcpu=a64fx})
-não mudou nada. Na V1.5, com \texttt{omp simd}, cada thread calcula 8 parceiros do átomo $i$ de
-uma vez: são átomos diferentes, por isso as forças nunca colidem, e o total do átomo $i$
-é somado uma vez por linha (1,16\,s). Mas o GCC usava vetores de
-128 bits, com 2 pares; a opção \texttt{-msve-vector-bits=512} indica-lhe que os do A64FX
-levam 8 (0,71\,s). Com o cálculo vetorizado, a divisão (uma por par) passou a ser a
-operação mais lenta; trocámo-la por uma mais rápida (\texttt{-mlow-precision-div}) que
-mantém os dígitos do original: 0,51\,s (Fig.~\ref{fig:versions}). Sem vetores, a troca
-não compensava: a V1.4 subia para 2,09\,s.
+não mudou nada. O compilador não o conseguiu vetorizar porque todos os pares do átomo $i$
+somavam a força no mesmo sítio da tabela. Na V1.5, o total do átomo $i$ é guardado à parte e
+somado uma vez por linha, e, com \texttt{omp simd}, cada thread calcula vários parceiros de
+uma vez: são átomos diferentes, por isso as forças nunca colidem (1,16\,s). Mas o GCC usava
+vetores de 128 bits, com 2 pares; com \texttt{-msve-vector-bits=512} passam a ser 8 (0,71\,s). A divisão, uma por par, era agora
+a operação mais lenta; com uma mais rápida (\texttt{-mlow-precision-div}), que mantém os dígitos do original, o tempo desce para 0,51\,s (Fig.~\ref{fig:versions}). Com uma
+thread, passar de 1 para 8 pares por instrução torna a V1.5 $2,1\times$ mais rápida; com a divisão rápida, $3,3\times$ (Anexo~\ref{ann:vector}).
 
 \begin{figure}[!ht]
 \centering
@@ -172,21 +174,21 @@ não compensava: a V1.4 subia para 2,09\,s.
 \label{fig:perf}
 \end{figure}
 
-Para ver de onde veio cada ganho, medimos com o \texttt{perf stat} as instruções e os
-ciclos por par (Fig.~\ref{fig:perf}). Os ganhos vêm de fazer menos trabalho por par: a
-V1.4 tirou as operações lentas e repetidas, e a V1.5 trata 8 pares em cada instrução. O
-tempo não desce tanto como o número de instruções, porque cada instrução vetorial
-demora mais ciclos a completar. Com 48 threads, o \texttt{perf record} mostra que a V1.5
-passa 6,8\% do tempo à espera do trinco que soma as cópias uma de cada vez e 11,8\% à
-espera no fim do ciclo.
+A Fig.~\ref{fig:perf} mostra as instruções e ciclos por par (\texttt{perf stat}). A
+V1.4 tirou as operações lentas e repetidas; a V1.5 trata 8 pares por instrução, embora cada uma demore mais. Com 48 threads (\texttt{perf record}), a V1.5 passa 6,8\% do tempo à espera do trinco
+que soma as cópias e 11,8\% no fim do ciclo.
+
+Medimos também a escalabilidade forte (Fig.~\ref{fig:scaling}, Anexo~\ref{ann:scaling}): a V1.5 é sempre mais
+rápida, mas a diferença para a V1.4 encolhe de $4,5\times$ com uma thread para $3,5\times$ com 48, e a
+eficiência com 48 desce de 94\% (V1.4) para 74\% (V1.5).
 
 \newpage
 
-Medimos também a escalabilidade forte, o mesmo problema com cada vez mais threads
-(Fig.~\ref{fig:scaling}, Anexo~\ref{ann:scaling}). A V1.5 é mais rápida com qualquer número de threads,
-mas a diferença encolhe: $4,5\times$ com uma thread, $3,5\times$ com 48. A eficiência desce de 94\% (V1.4) para 74\% (V1.5). A V1.5 não divide pior o trabalho: o tempo perdido face a uma divisão
-perfeita é semelhante (0,11 e 0,14\,s), mas, com o cálculo mais rápido, pesa 26\% em vez
-de 6\%: é a espera da Fig.~\ref{fig:perf}.
+Para explicar esta descida, modelámos o tempo da V1.5 com $p$ threads, em segundos, como
+$T(p) = 18,03/p + 0,090 + 0,0007\,p$,
+em que o primeiro termo é o trabalho dividido pelas threads e o resto é o tempo que não diminui com mais threads. Ajustado só com 1 a 24 threads, prevê 0,50\,s para 48; medimos 0,51\,s (erro de 2,3\%).
+Do tempo previsto, 0,38\,s são trabalho dividido e 0,12\,s não: esta quarta parte, sobretudo a espera da
+Fig.~\ref{fig:perf}, limita a aceleração a $35\times$.
 
 \begin{figure}[!ht]
 \centering
@@ -195,23 +197,20 @@ de 6\%: é a espera da Fig.~\ref{fig:perf}.
 \label{fig:scaling}
 \end{figure}
 
-Acima de 48 threads, as threads revezam-se nos núcleos e basta uma em espera para atrasar
-todo o passo (0,80\,s com 64 e 1,00\,s com 96), por isso o Makefile usa 48. Num x86 de 128
-núcleos a V1.5 chega a 0,32\,s, mas estabiliza em $39\times$: cada thread a mais é mais
-uma cópia a somar em cada passo.
+Acima de 48 threads o modelo já não se aplica: as threads revezam-se nos núcleos e basta uma
+em espera para atrasar todo o passo (1,00\,s com 96), por isso usamos 48. Um nó x86 de 128
+núcleos chega a 0,32\,s.
 
-Para validar, comparámos as 129 execuções com o original: as médias são iguais e, no
-último passo, só a pressão (14 de 17 dígitos) e o último dígito das energias diferem, por
-as threads somarem noutra ordem.
+Para validar, comparámos 241 execuções com o original: as médias são iguais em todas. No
+último passo, verificado em 129, só a pressão (14 de 17 dígitos) e o último dígito das
+energias diferem, por as threads somarem noutra ordem.
 
 %=====================================================================
 \section{Conclusões}
 %=====================================================================
-A versão final é $638\times$ mais rápida do que o original, por três razões medidas: menos
-instruções por par ($86\to39$), 48 núcleos ($45\times$) e 8 pares por instrução (mais
-$3,5\times$). Para a
-simulação,
-1\,ps de árgon passa de 5,4\,min para 0,51\,s.
+A versão final é $638\times$ mais rápida do que o original: menos instruções por par
+($86\to39$), 48 núcleos ($45\times$) e 8 pares por instrução (mais $3,5\times$). Para a
+simulação, 1\,ps de árgon passa de 5,4\,min para 0,51\,s.
 
 \begin{thebibliography}{1}
 \bibitem{md} J. J. Foley IV \emph{et al.}, ``MolecularDynamics: simple molecular
@@ -258,28 +257,52 @@ Pol.\ de espera & omissão & 1,911 & 1,863--1,936 \\
 \section{Escalabilidade Forte no A64FX}\label{ann:scaling}
 Mediana de 3 execuções com $p$ threads: tempo $T_p$ (s) e eficiência $E$ = aceleração
 / $p$ (\%). Com 64 e 96 threads há mais threads do que núcleos.
+O modelo foi ajustado só com 1 a 24 threads, por isso os valores para 32 e 48 são previsões.
 
 \begin{table}[h]
 \caption{Tempo e eficiência por número de threads.}
 \label{tab:scaling}
 \centering\small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{rrrrr}
+\begin{tabular}{rrrrrr}
 \toprule
- & \multicolumn{2}{c}{V1.4} & \multicolumn{2}{c}{V1.5 (final)} \\
-$p$ & $T_p$ & $E$ & $T_p$ & $E$ \\
+ & \multicolumn{2}{c}{V1.4} & \multicolumn{3}{c}{V1.5 (final)} \\
+$p$ & $T_p$ & $E$ & $T_p$ & $E$ & Modelo \\
 \midrule
-1 & 80,830 & 100,0 & 18,056 & 100,0 \\
-2 & 40,114 & 100,8 & 9,124 & 98,9 \\
-4 & 20,027 & 100,9 & 4,613 & 97,9 \\
-8 & 10,050 & 100,5 & 2,351 & 96,0 \\
-12 & 6,739 & 100,0 & 1,599 & 94,1 \\
-16 & 5,071 & 99,6 & 1,226 & 92,0 \\
-24 & 3,424 & 98,4 & 0,858 & 87,7 \\
-32 & 2,603 & 97,0 & 0,680 & 83,0 \\
-48 & 1,796 & 93,8 & 0,511 & 73,6 \\
-64 & 2,389 & 52,9 & 0,795 & 35,5 \\
-96 & 2,483 & 33,9 & 1,004 & 18,7 \\
+1 & 80,830 & 100,0 & 18,056 & 100,0 & 18,121 \\
+2 & 40,114 & 100,8 & 9,124 & 98,9 & 9,106 \\
+4 & 20,027 & 100,9 & 4,613 & 97,9 & 4,600 \\
+8 & 10,050 & 100,5 & 2,351 & 96,0 & 2,349 \\
+12 & 6,739 & 100,0 & 1,599 & 94,1 & 1,601 \\
+16 & 5,071 & 99,6 & 1,226 & 92,0 & 1,228 \\
+24 & 3,424 & 98,4 & 0,858 & 87,7 & 0,858 \\
+32 & 2,603 & 97,0 & 0,680 & 83,0 & 0,676 \\
+48 & 1,796 & 93,8 & 0,511 & 73,6 & 0,499 \\
+64 & 2,389 & 52,9 & 0,795 & 35,5 & -- \\
+96 & 2,483 & 33,9 & 1,004 & 18,7 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Efeito da Vetorização}\label{ann:vector}
+Uma thread, uma execução por linha; instruções e ciclos por par medidos com \texttt{perf stat}.
+De 1 para 8 pares por instrução, o número de instruções fica $4,5\times$ menor, mas o de ciclos só $2,1\times$: cada instrução vetorial demora mais. A divisão rápida usa um pouco mais de
+instruções, mas muito menos ciclos.
+
+\begin{table}[h]
+\caption{Efeito do número de pares por instrução, 1 thread.}
+\label{tab:vector}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & Pares/instr. & Tempo (s) & Instr. & Ciclos \\
+\midrule
+V1.4 & 1 & 81,3 & 39,3 & 63,6 \\
+V1.5 sem vetores & 1 & 60,9 & 31,3 & 48,7 \\
+V1.5, 128 bits & 2 & 49,2 & 17,2 & 39,2 \\
+V1.5, 512 bits & 8 & 29,1 & 7,0 & 23,1 \\
++ divisão rápida (final) & 8 & 18,6 & 7,7 & 14,9 \\
 \bottomrule
 \end{tabular}
 \end{table}

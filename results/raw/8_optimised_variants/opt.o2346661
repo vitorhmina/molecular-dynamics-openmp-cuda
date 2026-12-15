@@ -1,0 +1,106 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+== C) compiler report ==
+-- V14
+../versions/v1_4_tuned/src/MD.cpp:480:23: optimized: loop vectorized using 64 byte vectors
+../versions/v1_4_tuned/src/MD.cpp:493:42: optimized: loop vectorized using 64 byte vectors
+../versions/v1_4_tuned/src/MD.cpp:495:18: missed: couldn't vectorize loop
+../versions/v1_4_tuned/src/MD.cpp:495:18: missed: not vectorized: unsupported control flow in loop.
+../versions/v1_4_tuned/src/MD.cpp:495:29: missed: couldn't vectorize loop
+../versions/v1_4_tuned/src/MD.cpp:495:29: missed: not vectorized: unsupported control flow in loop.
+../versions/v1_4_tuned/src/MD.cpp:503:22: missed: not vectorized: vectorization is not profitable.
+../versions/v1_4_tuned/src/MD.cpp:516:25: missed: not vectorized: complicated access pattern.
+-- V15
+../versions/v1_5_tuned_simd/src/MD.cpp:480:23: optimized: loop vectorized using 64 byte vectors
+../versions/v1_5_tuned_simd/src/MD.cpp:493:42: optimized: loop vectorized using 64 byte vectors
+../versions/v1_5_tuned_simd/src/MD.cpp:500:17: missed: couldn't vectorize loop
+../versions/v1_5_tuned_simd/src/MD.cpp:500:17: missed: not vectorized: loop nest containing two or more consecutive inner loops cannot be vectorized
+../versions/v1_5_tuned_simd/src/MD.cpp:500:17: optimized: loop vectorized using 64 byte vectors
+../versions/v1_5_tuned_simd/src/MD.cpp:501:23: missed: couldn't vectorize loop
+../versions/v1_5_tuned_simd/src/MD.cpp:501:23: missed: not vectorized: loop nest containing two or more consecutive inner loops cannot be vectorized
+../versions/v1_5_tuned_simd/src/MD.cpp:507:32: optimized: loop vectorized using 64 byte vectors
+../versions/v1_5_tuned_simd/src/MD.cpp:529:17: optimized: basic block part vectorized using 16 byte vectors
+== A) strategies ==
+strategy=reduction threads=48 rep=1 time_ms=509 check=ok
+strategy=no_newton3 threads=48 rep=1 time_ms=2441 check=ok
+strategy=reduction threads=48 rep=2 time_ms=502 check=ok
+strategy=no_newton3 threads=48 rep=2 time_ms=2540 check=ok
+strategy=reduction threads=48 rep=3 time_ms=696 check=ok
+strategy=no_newton3 threads=48 rep=3 time_ms=2550 check=ok
+strategy=reduction threads=32 rep=1 time_ms=670 check=ok
+strategy=no_newton3 threads=32 rep=1 time_ms=3589 check=ok
+strategy=reduction threads=32 rep=2 time_ms=671 check=ok
+strategy=no_newton3 threads=32 rep=2 time_ms=3590 check=ok
+strategy=reduction threads=32 rep=3 time_ms=670 check=ok
+strategy=no_newton3 threads=32 rep=3 time_ms=3593 check=ok
+strategy=reduction threads=24 rep=1 time_ms=850 check=ok
+strategy=no_newton3 threads=24 rep=1 time_ms=4760 check=ok
+strategy=reduction threads=24 rep=2 time_ms=851 check=ok
+strategy=no_newton3 threads=24 rep=2 time_ms=4759 check=ok
+strategy=reduction threads=24 rep=3 time_ms=850 check=ok
+strategy=no_newton3 threads=24 rep=3 time_ms=4763 check=ok
+strategy=reduction threads=16 rep=1 time_ms=1220 check=ok
+strategy=no_newton3 threads=16 rep=1 time_ms=7105 check=ok
+strategy=reduction threads=16 rep=2 time_ms=1219 check=ok
+strategy=no_newton3 threads=16 rep=2 time_ms=7105 check=ok
+strategy=reduction threads=16 rep=3 time_ms=1220 check=ok
+strategy=no_newton3 threads=16 rep=3 time_ms=7107 check=ok
+strategy=reduction threads=12 rep=1 time_ms=1595 check=ok
+strategy=no_newton3 threads=12 rep=1 time_ms=9453 check=ok
+strategy=reduction threads=12 rep=2 time_ms=1596 check=ok
+strategy=no_newton3 threads=12 rep=2 time_ms=9454 check=ok
+strategy=reduction threads=12 rep=3 time_ms=1595 check=ok
+strategy=no_newton3 threads=12 rep=3 time_ms=9452 check=ok
+strategy=reduction threads=8 rep=1 time_ms=2352 check=ok
+strategy=no_newton3 threads=8 rep=1 time_ms=14142 check=ok
+strategy=reduction threads=8 rep=2 time_ms=2353 check=ok
+strategy=no_newton3 threads=8 rep=2 time_ms=14144 check=ok
+strategy=reduction threads=8 rep=3 time_ms=2352 check=ok
+strategy=no_newton3 threads=8 rep=3 time_ms=14143 check=ok
+strategy=reduction threads=4 rep=1 time_ms=4642 check=ok
+strategy=no_newton3 threads=4 rep=1 time_ms=28224 check=ok
+strategy=reduction threads=4 rep=2 time_ms=4641 check=ok
+strategy=no_newton3 threads=4 rep=2 time_ms=28232 check=ok
+strategy=reduction threads=4 rep=3 time_ms=4644 check=ok
+strategy=no_newton3 threads=4 rep=3 time_ms=28242 check=ok
+strategy=reduction threads=2 rep=1 time_ms=9262 check=ok
+strategy=no_newton3 threads=2 rep=1 time_ms=56320 check=ok
+strategy=reduction threads=2 rep=2 time_ms=9259 check=ok
+strategy=no_newton3 threads=2 rep=2 time_ms=56326 check=ok
+strategy=reduction threads=2 rep=3 time_ms=9260 check=ok
+strategy=no_newton3 threads=2 rep=3 time_ms=56310 check=ok
+strategy=reduction threads=1 rep=1 time_ms=18612 check=ok
+strategy=no_newton3 threads=1 rep=1 time_ms=112216 check=ok
+strategy=reduction threads=1 rep=2 time_ms=18640 check=ok
+strategy=no_newton3 threads=1 rep=2 time_ms=112197 check=ok
+strategy=reduction threads=1 rep=3 time_ms=18610 check=ok
+strategy=no_newton3 threads=1 rep=3 time_ms=112202 check=ok
+== B) vectorisation ==
+vector=v1_4 threads=48 rep=1 time_ms=1788 check=ok
+perfstat=v1_4 threads=48 cycles=168882167500 instructions=118977721207 
+vector=v1_5_1wide threads=48 rep=1 time_ms=1616 check=ok
+perfstat=v1_5_1wide threads=48 cycles=144477536640 instructions=134974425651 
+vector=v1_5_2wide threads=48 rep=1 time_ms=1144 check=ok
+perfstat=v1_5_2wide threads=48 cycles=107183571680 instructions=63305196357 
+vector=v1_5_8wide threads=48 rep=1 time_ms=702 check=ok
+perfstat=v1_5_8wide threads=48 cycles=66139886351 instructions=39140141689 
+vector=reduction threads=48 rep=1 time_ms=651 check=ok
+perfstat=reduction threads=48 cycles=45547031440 instructions=38491553651 
+vector=v1_4 threads=1 rep=1 time_ms=81312 check=ok
+perfstat=v1_4 threads=1 cycles=159778340697 instructions=98823647315 
+vector=v1_5_1wide threads=1 rep=1 time_ms=60870 check=ok
+perfstat=v1_5_1wide threads=1 cycles=122254536802 instructions=78643777470 
+vector=v1_5_2wide threads=1 rep=1 time_ms=49219 check=ok
+perfstat=v1_5_2wide threads=1 cycles=98410978280 instructions=43202480269 
+vector=v1_5_8wide threads=1 rep=1 time_ms=29067 check=ok
+perfstat=v1_5_8wide threads=1 cycles=57917817477 instructions=17577760934 
+vector=reduction threads=1 rep=1 time_ms=18611 check=ok
+perfstat=reduction threads=1 cycles=37507270575 instructions=19433751503 
+== A) strategies, atomic ==
+strategy=atomic threads=48 rep=1 time_ms=6075 check=ok
+strategy=atomic threads=48 rep=2 time_ms=5808 check=ok
+strategy=atomic threads=24 rep=1 time_ms=10214 check=ok
+strategy=atomic threads=24 rep=2 time_ms=10202 check=ok
+strategy=atomic threads=12 rep=1 time_ms=18020 check=ok
+strategy=atomic threads=12 rep=2 time_ms=18040 check=ok
+done

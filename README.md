@@ -12,7 +12,7 @@ The speedup has three measured sources:
 
 **Techniques:** OpenMP (reductions, loop scheduling, thread pinning, `omp simd`), ARM SVE vectorisation, GCC tuning, profiling with `perf`, strong-scaling analysis, Slurm jobs on a supercomputer.
 
-**Report:** [English](docs/report_en.pdf) · [Portuguese](docs/report.pdf) (2 pages + annex). Course project for Parallel Computing, MSc in Informatics Engineering, University of Minho, 2026/2027 ([assignment](docs/WA1_26-27.pdf)).
+**Report:** [English](docs/report/report_en.pdf) · [Portuguese](docs/report/report.pdf) (2 pages + annex). Course project for Parallel Computing, MSc in Informatics Engineering, University of Minho, 2026/2027 ([assignment](docs/WA1_26-27.pdf)).
 
 ## The simulation
 
@@ -122,7 +122,7 @@ versions/            one folder per version, each with Makefile, inputdata.txt a
 variants/            the three race-free force-loop variants
 benchmarks/          Slurm scripts (common.sh holds the shared setup), reference/ = original output
 plotting/            make_figures.py builds every table and figure; style.py is the shared look
-docs/                the report in Portuguese (report.tex) and English (report_en.tex); WA1_26-27.pdf = the assignment
+docs/                report/ = the delivered report, report_revised/ = the copy revised after the teacher's feedback (both in Portuguese and English); WA1_26-27.pdf = the assignment
 submission/          the delivered package: final version + report.pdf, and its zip
 results/raw/         raw Slurm logs and perf output, one folder per experiment
 results/data/        tables computed from raw/
