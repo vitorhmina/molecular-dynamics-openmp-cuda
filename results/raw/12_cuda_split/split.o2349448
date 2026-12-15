@@ -1,0 +1,78 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-80GB, 81920 MiB, 580.196.11
+version=v2_1 block=128 split=1 rep=1 time_ms=807 check=ok first_ms=373.888 steps_ms=272.698
+version=v2_2 block=32 split=1 rep=1 time_ms=772 check=ok setup_ms=0.668 startup_ms=252.392 first_ms=88.821 steps_ms=251.370 close_ms=105.008 main_ms=698.309
+version=v2_2 block=64 split=1 rep=1 time_ms=775 check=ok setup_ms=0.671 startup_ms=264.987 first_ms=83.755 steps_ms=252.310 close_ms=103.472 main_ms=705.249
+version=v2_2 block=128 split=1 rep=1 time_ms=774 check=ok setup_ms=0.681 startup_ms=252.057 first_ms=85.359 steps_ms=253.870 close_ms=103.181 main_ms=695.207
+version=v2_2 block=256 split=1 rep=1 time_ms=792 check=ok setup_ms=0.659 startup_ms=249.990 first_ms=85.622 steps_ms=273.637 close_ms=103.200 main_ms=713.163
+version=v2_2 block=128 split=2 rep=1 time_ms=653 check=ok setup_ms=0.669 startup_ms=247.625 first_ms=86.274 steps_ms=148.600 close_ms=103.717 main_ms=586.934
+version=v2_2 block=128 split=4 rep=1 time_ms=591 check=ok setup_ms=0.656 startup_ms=247.961 first_ms=88.769 steps_ms=79.527 close_ms=106.155 main_ms=523.119
+version=v2_2 block=128 split=8 rep=1 time_ms=627 check=ok setup_ms=0.660 startup_ms=249.535 first_ms=87.497 steps_ms=44.675 close_ms=172.537 main_ms=554.963
+version=v2_2 block=128 split=16 rep=1 time_ms=558 check=ok setup_ms=0.665 startup_ms=250.871 first_ms=89.142 steps_ms=39.795 close_ms=103.767 main_ms=484.292
+version=v2_2 block=128 split=32 rep=1 time_ms=558 check=ok setup_ms=0.670 startup_ms=254.306 first_ms=97.743 steps_ms=38.056 close_ms=98.441 main_ms=489.266
+version=v2_2 block=256 split=8 rep=1 time_ms=570 check=ok setup_ms=0.670 startup_ms=252.752 first_ms=88.798 steps_ms=48.003 close_ms=112.016 main_ms=502.290
+version=v2_2 block=256 split=16 rep=1 time_ms=559 check=ok setup_ms=0.657 startup_ms=248.958 first_ms=91.560 steps_ms=43.083 close_ms=102.488 main_ms=486.789
+version=v2_1 block=128 split=1 rep=2 time_ms=670 check=ok first_ms=259.256 steps_ms=247.276
+version=v2_2 block=32 split=1 rep=2 time_ms=698 check=ok setup_ms=0.673 startup_ms=263.293 first_ms=10.042 steps_ms=250.453 close_ms=103.420 main_ms=627.933
+version=v2_2 block=64 split=1 rep=2 time_ms=692 check=ok setup_ms=0.675 startup_ms=254.951 first_ms=10.520 steps_ms=252.083 close_ms=104.164 main_ms=622.438
+version=v2_2 block=128 split=1 rep=2 time_ms=689 check=ok setup_ms=0.672 startup_ms=251.512 first_ms=10.239 steps_ms=252.215 close_ms=102.757 main_ms=617.445
+version=v2_2 block=256 split=1 rep=2 time_ms=706 check=ok setup_ms=0.683 startup_ms=253.906 first_ms=10.480 steps_ms=272.776 close_ms=102.151 main_ms=640.048
+version=v2_2 block=128 split=2 rep=2 time_ms=577 check=ok setup_ms=0.669 startup_ms=251.752 first_ms=9.969 steps_ms=148.384 close_ms=101.184 main_ms=512.004
+version=v2_2 block=128 split=4 rep=2 time_ms=505 check=ok setup_ms=0.665 startup_ms=253.330 first_ms=9.547 steps_ms=79.263 close_ms=98.225 main_ms=441.078
+version=v2_2 block=128 split=8 rep=2 time_ms=471 check=ok setup_ms=0.682 startup_ms=250.520 first_ms=9.457 steps_ms=43.949 close_ms=101.789 main_ms=406.447
+version=v2_2 block=128 split=16 rep=2 time_ms=467 check=ok setup_ms=0.672 startup_ms=244.294 first_ms=10.040 steps_ms=39.725 close_ms=101.912 main_ms=396.694
+version=v2_2 block=128 split=32 rep=2 time_ms=463 check=ok setup_ms=0.684 startup_ms=237.650 first_ms=9.255 steps_ms=38.099 close_ms=103.261 main_ms=388.998
+version=v2_2 block=256 split=8 rep=2 time_ms=482 check=ok setup_ms=0.661 startup_ms=246.824 first_ms=9.448 steps_ms=47.636 close_ms=103.718 main_ms=408.334
+version=v2_2 block=256 split=16 rep=2 time_ms=467 check=ok setup_ms=0.648 startup_ms=248.946 first_ms=8.976 steps_ms=42.671 close_ms=100.950 main_ms=402.235
+version=v2_1 block=128 split=1 rep=3 time_ms=664 check=ok first_ms=255.799 steps_ms=248.156
+version=v2_2 block=32 split=1 rep=3 time_ms=667 check=ok setup_ms=0.658 startup_ms=243.754 first_ms=10.033 steps_ms=250.262 close_ms=98.379 main_ms=603.133
+version=v2_2 block=64 split=1 rep=3 time_ms=672 check=ok setup_ms=0.665 startup_ms=239.580 first_ms=10.384 steps_ms=251.833 close_ms=100.876 main_ms=603.384
+version=v2_2 block=128 split=1 rep=3 time_ms=681 check=ok setup_ms=0.658 startup_ms=246.965 first_ms=10.139 steps_ms=251.838 close_ms=99.669 main_ms=609.314
+version=v2_2 block=256 split=1 rep=3 time_ms=723 check=ok setup_ms=0.673 startup_ms=278.424 first_ms=10.178 steps_ms=273.081 close_ms=95.697 main_ms=658.098
+version=v2_2 block=128 split=2 rep=3 time_ms=567 check=ok setup_ms=0.652 startup_ms=242.327 first_ms=9.609 steps_ms=148.097 close_ms=101.487 main_ms=502.222
+version=v2_2 block=128 split=4 rep=3 time_ms=497 check=ok setup_ms=0.641 startup_ms=244.958 first_ms=9.751 steps_ms=78.940 close_ms=98.196 main_ms=432.531
+version=v2_2 block=128 split=8 rep=3 time_ms=465 check=ok setup_ms=0.656 startup_ms=241.070 first_ms=9.224 steps_ms=44.314 close_ms=100.932 main_ms=396.243
+version=v2_2 block=128 split=16 rep=3 time_ms=467 check=ok setup_ms=0.651 startup_ms=247.817 first_ms=9.819 steps_ms=39.456 close_ms=100.034 main_ms=397.823
+version=v2_2 block=128 split=32 rep=3 time_ms=462 check=ok setup_ms=0.660 startup_ms=249.228 first_ms=9.220 steps_ms=37.791 close_ms=100.561 main_ms=397.511
+version=v2_2 block=256 split=8 rep=3 time_ms=449 check=ok setup_ms=0.675 startup_ms=231.361 first_ms=8.992 steps_ms=47.642 close_ms=96.470 main_ms=385.180
+version=v2_2 block=256 split=16 rep=3 time_ms=462 check=ok setup_ms=0.645 startup_ms=242.732 first_ms=8.995 steps_ms=42.675 close_ms=99.277 main_ms=394.367
+version=v2_1 block=128 split=1 rep=4 time_ms=673 check=ok first_ms=263.319 steps_ms=249.479
+version=v2_2 block=32 split=1 rep=4 time_ms=680 check=ok setup_ms=0.647 startup_ms=251.043 first_ms=9.860 steps_ms=250.221 close_ms=99.930 main_ms=611.746
+version=v2_2 block=64 split=1 rep=4 time_ms=681 check=ok setup_ms=0.653 startup_ms=244.188 first_ms=10.232 steps_ms=251.800 close_ms=100.874 main_ms=607.802
+version=v2_2 block=128 split=1 rep=4 time_ms=671 check=ok setup_ms=0.656 startup_ms=244.599 first_ms=10.053 steps_ms=251.846 close_ms=99.695 main_ms=606.897
+version=v2_2 block=256 split=1 rep=4 time_ms=703 check=ok setup_ms=0.646 startup_ms=243.297 first_ms=10.180 steps_ms=272.996 close_ms=100.612 main_ms=627.778
+version=v2_2 block=128 split=2 rep=4 time_ms=580 check=ok setup_ms=0.639 startup_ms=249.975 first_ms=9.590 steps_ms=148.147 close_ms=102.380 main_ms=510.774
+version=v2_2 block=128 split=4 rep=4 time_ms=508 check=ok setup_ms=0.655 startup_ms=248.104 first_ms=9.508 steps_ms=78.932 close_ms=100.581 main_ms=437.824
+version=v2_2 block=128 split=8 rep=4 time_ms=475 check=ok setup_ms=0.656 startup_ms=250.035 first_ms=8.879 steps_ms=44.269 close_ms=103.425 main_ms=407.313
+version=v2_2 block=128 split=16 rep=4 time_ms=462 check=ok setup_ms=0.663 startup_ms=248.628 first_ms=8.731 steps_ms=39.426 close_ms=100.089 main_ms=397.579
+version=v2_2 block=128 split=32 rep=4 time_ms=463 check=ok setup_ms=0.833 startup_ms=250.338 first_ms=9.847 steps_ms=37.941 close_ms=98.835 main_ms=397.838
+version=v2_2 block=256 split=8 rep=4 time_ms=470 check=ok setup_ms=0.657 startup_ms=239.693 first_ms=9.492 steps_ms=49.297 close_ms=104.162 main_ms=403.348
+version=v2_2 block=256 split=16 rep=4 time_ms=467 check=ok setup_ms=0.659 startup_ms=244.859 first_ms=9.279 steps_ms=42.690 close_ms=100.277 main_ms=397.808
+version=v2_1 block=128 split=1 rep=5 time_ms=666 check=ok first_ms=261.700 steps_ms=248.161
+version=v2_2 block=32 split=1 rep=5 time_ms=704 check=ok setup_ms=0.660 startup_ms=248.677 first_ms=10.549 steps_ms=250.247 close_ms=103.178 main_ms=613.358
+  1.0000e-12          153.39884091    157203191.80025533        8096.63469410       -51311.54755276       -43214.91285865 
+version=v2_2 block=64 split=1 rep=5 time_ms=682 check=ok setup_ms=0.639 startup_ms=248.575 first_ms=9.809 steps_ms=251.851 close_ms=101.958 main_ms=612.877
+  1.0000e-12          153.39884091    157203191.80025533        8096.63469410       -51311.54755276       -43214.91285865 
+version=v2_2 block=128 split=1 rep=5 time_ms=685 check=ok setup_ms=0.653 startup_ms=250.799 first_ms=10.385 steps_ms=251.824 close_ms=100.492 main_ms=614.198
+  1.0000e-12          153.39884091    157203191.80025533        8096.63469410       -51311.54755276       -43214.91285865 
+version=v2_2 block=256 split=1 rep=5 time_ms=704 check=ok setup_ms=0.635 startup_ms=249.660 first_ms=10.677 steps_ms=273.010 close_ms=101.011 main_ms=635.036
+  1.0000e-12          153.39884091    157203191.80025533        8096.63469410       -51311.54755276       -43214.91285865 
+version=v2_2 block=128 split=2 rep=5 time_ms=576 check=ok setup_ms=0.648 startup_ms=249.168 first_ms=10.105 steps_ms=148.141 close_ms=101.109 main_ms=509.217
+  1.0000e-12          153.39884091    157203191.80025744        8096.63469410       -51311.54755276       -43214.91285865 
+version=v2_2 block=128 split=4 rep=5 time_ms=509 check=ok setup_ms=0.647 startup_ms=257.238 first_ms=9.510 steps_ms=78.959 close_ms=98.709 main_ms=445.110
+  1.0000e-12          153.39884091    157203191.80025378        8096.63469410       -51311.54755276       -43214.91285865 
+version=v2_2 block=128 split=8 rep=5 time_ms=469 check=ok setup_ms=0.648 startup_ms=244.629 first_ms=8.813 steps_ms=44.316 close_ms=101.548 main_ms=400.000
+  1.0000e-12          153.39884091    157203191.80025551        8096.63469410       -51311.54755276       -43214.91285865 
+version=v2_2 block=128 split=16 rep=5 time_ms=469 check=ok setup_ms=0.639 startup_ms=250.408 first_ms=9.110 steps_ms=39.361 close_ms=100.284 main_ms=399.848
+  1.0000e-12          153.39884091    157203191.80025536        8096.63469410       -51311.54755276       -43214.91285865 
+version=v2_2 block=128 split=32 rep=5 time_ms=471 check=ok setup_ms=0.664 startup_ms=251.880 first_ms=8.797 steps_ms=39.263 close_ms=102.051 main_ms=402.699
+  1.0000e-12          153.39884091    157203191.80025664        8096.63469410       -51311.54755276       -43214.91285865 
+version=v2_2 block=256 split=8 rep=5 time_ms=467 check=ok setup_ms=0.646 startup_ms=238.173 first_ms=8.923 steps_ms=49.317 close_ms=103.874 main_ms=400.979
+  1.0000e-12          153.39884091    157203191.80025551        8096.63469410       -51311.54755276       -43214.91285865 
+version=v2_2 block=256 split=16 rep=5 time_ms=467 check=ok setup_ms=0.651 startup_ms=254.604 first_ms=9.009 steps_ms=42.716 close_ms=95.592 main_ms=402.620
+  1.0000e-12          153.39884091    157203191.80025536        8096.63469410       -51311.54755276       -43214.91285865 
+reference last step:
+  1.0000e-12          153.39884091    157203191.80025804        8096.63469410       -51311.54755276       -43214.91285866 
+done

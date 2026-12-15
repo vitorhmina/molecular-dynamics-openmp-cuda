@@ -1,0 +1,14 @@
+../versions/v2_0_cuda/src/MD.cu(96): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_0_cuda/src/MD.cu(97): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+../versions/v2_0_cuda/src/MD.cu(561): warning #177-D: variable "k" was declared but never referenced
+      int i, j, k;
+                ^
+

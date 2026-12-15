@@ -1,0 +1,120 @@
+../versions/v2_1_cuda_resident/src/MD.cu(98): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_1_cuda_resident/src/MD.cu(99): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+../versions/v2_2_cuda_split/src/MD.cu(107): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_2_cuda_split/src/MD.cu(108): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+../versions/v2_2_cuda_split/src/MD.cu(107): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_2_cuda_split/src/MD.cu(108): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+../versions/v2_2_cuda_split/src/MD.cu(107): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_2_cuda_split/src/MD.cu(108): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+../versions/v2_2_cuda_split/src/MD.cu(107): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_2_cuda_split/src/MD.cu(108): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+../versions/v2_2_cuda_split/src/MD.cu(107): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_2_cuda_split/src/MD.cu(108): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+../versions/v2_2_cuda_split/src/MD.cu(107): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_2_cuda_split/src/MD.cu(108): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+../versions/v2_2_cuda_split/src/MD.cu(107): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_2_cuda_split/src/MD.cu(108): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+../versions/v2_2_cuda_split/src/MD.cu(107): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_2_cuda_split/src/MD.cu(108): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+../versions/v2_2_cuda_split/src/MD.cu(107): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_2_cuda_split/src/MD.cu(108): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+../versions/v2_2_cuda_split/src/MD.cu(107): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_2_cuda_split/src/MD.cu(108): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+../versions/v2_2_cuda_split/src/MD.cu(107): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+../versions/v2_2_cuda_split/src/MD.cu(108): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+

@@ -1,0 +1,20 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-80GB, 81920 MiB, 580.196.11
+Cuda compilation tools, release 12.6, V12.6.20
+Build cuda_12.6.r12.6/compiler.34431801_0
+  1.0000e-12          153.39884091    157203191.80025804        8096.63469410       -51311.54755276       -43214.91285866 
+version=v2_0 rep=1 time_ms=1007 check=ok first_ms=435.939 steps_ms=283.878
+version=v2_1 rep=1 time_ms=922 check=ok first_ms=394.250 steps_ms=248.817
+version=v2_0 rep=2 time_ms=877 check=ok first_ms=327.231 steps_ms=268.645
+version=v2_1 rep=2 time_ms=868 check=ok first_ms=328.890 steps_ms=248.883
+version=v2_0 rep=3 time_ms=892 check=ok first_ms=322.221 steps_ms=274.947
+version=v2_1 rep=3 time_ms=877 check=ok first_ms=334.494 steps_ms=248.842
+version=v2_0 rep=4 time_ms=896 check=ok first_ms=337.527 steps_ms=268.666
+version=v2_1 rep=4 time_ms=870 check=ok first_ms=333.039 steps_ms=248.887
+version=v2_0 rep=5 time_ms=888 check=ok first_ms=335.033 steps_ms=266.268
+  1.0000e-12          153.39884091    157203191.80025434        8096.63469411       -51311.54755276       -43214.91285865 
+version=v2_1 rep=5 time_ms=889 check=ok first_ms=349.944 steps_ms=248.520
+  1.0000e-12          153.39884091    157203191.80025533        8096.63469410       -51311.54755276       -43214.91285865 
+done
