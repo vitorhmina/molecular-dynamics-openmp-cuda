@@ -1,0 +1,65 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 580.196.11
+== A: nsys ==
+-- v2_0: kernels, copies, CUDA calls
+Time (%),Total Time (us),Instances,Avg (us),Med (us),Min (us),Max (us),StdDev (us),Name
+100.0,266723.795,202,1320.415,1206.615,1205.719,1553.812,162.738,"forcesKernel(const double *, double *, double *, int)"
+Time (%),Total Time (us),Count,Avg (us),Med (us),Min (us),Max (us),StdDev (us),Operation
+51.5,2190.798,202,10.845,9.376,8.991,14.560,2.086,[CUDA memcpy Host-to-Device]
+48.5,2065.071,404,5.112,5.376,3.168,8.256,1.754,[CUDA memcpy Device-to-Host]
+Time (%),Total Time (us),Num Calls,Avg (us),Med (us),Min (us),Max (us),StdDev (us),Name
+57.8,282756.399,606,466.595,20.985,14.140,1615.182,642.128,cudaMemcpy
+39.9,195390.685,3,65130.228,4.760,4.000,195381.925,112801.278,cudaMalloc
+2.3,11274.080,202,55.812,5.280,4.970,10198.908,717.216,cudaLaunchKernel
+0.0,1.191,1,1.191,1.191,1.191,1.191,0.000,cuModuleGetLoadingMode
+-- v2_1: kernels, copies, CUDA calls
+Time (%),Total Time (us),Instances,Avg (us),Med (us),Min (us),Max (us),StdDev (us),Name
+99.5,290668.533,202,1438.953,1552.245,1206.039,1553.301,161.182,"computeForces(const double *, double *, double *, int)"
+0.2,727.831,201,3.621,3.872,3.008,4.000,0.400,"finishStep(const double *, double *, const double *, const double *, double *, int, double, double)"
+0.2,620.733,201,3.088,3.328,2.560,3.552,0.349,"moveAtoms(double *, double *, const double *, int, double)"
+Time (%),Total Time (us),Count,Avg (us),Med (us),Min (us),Max (us),StdDev (us),Operation
+96.5,436.349,201,2.171,2.176,1.824,14.912,0.920,[CUDA memcpy Device-to-Host]
+3.5,15.744,2,7.872,7.872,7.584,8.160,0.407,[CUDA memcpy Host-to-Device]
+Time (%),Total Time (us),Num Calls,Avg (us),Med (us),Min (us),Max (us),StdDev (us),Name
+60.7,293096.297,203,1443.824,1573.703,19.480,1579.843,215.549,cudaMemcpy
+36.1,174617.261,5,34923.452,3.820,2.870,174603.651,78083.605,cudaMalloc
+2.9,13797.313,604,22.843,4.051,3.750,11241.752,457.249,cudaLaunchKernel
+0.3,1553.944,1,1553.944,1553.944,1553.944,1553.944,0.000,cudaDeviceSynchronize
+0.0,1.670,1,1.670,1.670,1.670,1.670,0.000,cuModuleGetLoadingMode
+-- v2_2_split32: kernels, copies, CUDA calls
+Time (%),Total Time (us),Instances,Avg (us),Med (us),Min (us),Max (us),StdDev (us),Name
+96.7,42465.235,202,210.224,210.190,206.206,215.519,1.756,"computeForces(const double *, double *, double *, int)"
+1.8,786.458,201,3.913,3.904,3.840,4.032,0.033,"finishStep(const double *, double *, const double *, const double *, double *, int, double, double)"
+1.5,663.001,201,3.299,3.296,3.231,3.552,0.028,"moveAtoms(double *, double *, const double *, int, double)"
+Time (%),Total Time (us),Count,Avg (us),Med (us),Min (us),Max (us),StdDev (us),Operation
+96.3,439.101,201,2.185,2.176,2.112,2.911,0.070,[CUDA memcpy Device-to-Host]
+3.7,16.704,2,8.352,8.352,8.160,8.544,0.272,[CUDA memcpy Host-to-Device]
+Time (%),Total Time (us),Num Calls,Avg (us),Med (us),Min (us),Max (us),StdDev (us),Name
+48.3,170009.070,5,34001.814,3.900,2.830,169995.080,76022.547,cudaMalloc
+34.3,120834.032,1,120834.032,120834.032,120834.032,120834.032,0.000,cudaDeviceReset
+13.1,46228.943,203,227.729,230.859,19.510,233.289,19.945,cudaMemcpy
+4.2,14721.311,604,24.373,4.110,3.940,12155.868,494.443,cudaLaunchKernel
+0.1,211.079,1,211.079,211.079,211.079,211.079,0.000,cudaDeviceSynchronize
+0.1,176.990,5,35.398,3.740,3.150,156.930,68.000,cudaFree
+0.0,2.191,1,2.191,2.191,2.191,2.191,0.000,cuCtxSynchronize
+0.0,1.130,1,1.130,1.130,1.130,1.130,0.000,cuModuleGetLoadingMode
+-- v2_2_40000: kernels, copies, CUDA calls
+Time (%),Total Time (us),Instances,Avg (us),Med (us),Min (us),Max (us),StdDev (us),Name
+99.9,1911625.433,202,9463.492,9108.481,9011.329,13732.510,919.080,"computeForces(const double *, double *, double *, int)"
+0.1,1111.641,201,5.531,5.344,5.184,7.423,0.544,"moveAtoms(double *, double *, const double *, int, double)"
+0.1,990.394,201,4.927,4.768,4.480,7.232,0.497,"finishStep(const double *, double *, const double *, const double *, double *, int, double, double)"
+Time (%),Total Time (us),Count,Avg (us),Med (us),Min (us),Max (us),StdDev (us),Operation
+83.5,447.517,201,2.227,2.176,2.048,3.200,0.188,[CUDA memcpy Device-to-Host]
+16.5,88.352,2,44.176,44.176,43.296,45.056,1.244,[CUDA memcpy Host-to-Device]
+Time (%),Total Time (us),Num Calls,Avg (us),Med (us),Min (us),Max (us),StdDev (us),Name
+86.3,1904094.231,203,9379.774,9127.331,113.639,13760.031,1293.887,cudaMemcpy
+7.9,173661.808,5,34732.362,3.010,2.531,173558.327,77606.084,cudaMalloc
+4.7,104447.692,1,104447.692,104447.692,104447.692,104447.692,0.000,cudaDeviceReset
+0.6,12190.164,604,20.182,4.210,3.680,9532.349,387.688,cudaLaunchKernel
+0.5,11732.099,1,11732.099,11732.099,11732.099,11732.099,0.000,cudaDeviceSynchronize
+0.0,329.008,5,65.802,29.240,2.580,204.409,84.972,cudaFree
+0.0,3.911,1,3.911,3.911,3.911,3.911,0.000,cuCtxSynchronize
+0.0,1.120,1,1.120,1.120,1.120,1.120,0.000,cuModuleGetLoadingMode
+done (part A only)

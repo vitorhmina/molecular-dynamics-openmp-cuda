@@ -1,0 +1,75 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+== A: sizes around 10000 ==
+test=sizes version=v1_5 atoms=9000 rep=1 time_ms=1479 check=no_reference
+test=sizes version=v1_5 atoms=9900 rep=1 time_ms=1751 check=no_reference
+test=sizes version=v1_5 atoms=10000 rep=1 time_ms=2536 check=ok 
+test=sizes version=v1_5 atoms=10100 rep=1 time_ms=1788 check=no_reference
+test=sizes version=v1_5 atoms=11000 rep=1 time_ms=2106 check=no_reference
+test=sizes version=v1_5 atoms=9000 rep=2 time_ms=1474 check=no_reference
+test=sizes version=v1_5 atoms=9900 rep=2 time_ms=1725 check=no_reference
+test=sizes version=v1_5 atoms=10000 rep=2 time_ms=2539 check=ok 
+test=sizes version=v1_5 atoms=10100 rep=2 time_ms=1811 check=no_reference
+test=sizes version=v1_5 atoms=11000 rep=2 time_ms=2105 check=no_reference
+test=sizes version=v1_5 atoms=9000 rep=3 time_ms=1471 check=no_reference
+test=sizes version=v1_5 atoms=9900 rep=3 time_ms=1723 check=no_reference
+test=sizes version=v1_5 atoms=10000 rep=3 time_ms=2537 check=ok 
+test=sizes version=v1_5 atoms=10100 rep=3 time_ms=1784 check=no_reference
+test=sizes version=v1_5 atoms=11000 rep=3 time_ms=2108 check=no_reference
+== A: 10000 atoms, arrays in other places in memory ==
+test=padding version=v1_5 atoms=10000 pad=64 rep=1 time_ms=1715 check=ok 
+test=padding version=v1_5 atoms=10000 pad=500 rep=1 time_ms=1805 check=ok 
+test=stack version=v1_5 atoms=10000 stack=4100K rep=1 time_ms=2290 check=ok 
+test=stack version=v1_5 atoms=10000 stack=8M rep=1 time_ms=2562 check=ok 
+test=stack version=v1_5 atoms=10000 stack=16100K rep=1 time_ms=2292 check=ok 
+test=padding version=v1_5 atoms=10000 pad=64 rep=2 time_ms=1715 check=ok 
+test=padding version=v1_5 atoms=10000 pad=500 rep=2 time_ms=1781 check=ok 
+test=stack version=v1_5 atoms=10000 stack=4100K rep=2 time_ms=2291 check=ok 
+test=stack version=v1_5 atoms=10000 stack=8M rep=2 time_ms=2566 check=ok 
+test=stack version=v1_5 atoms=10000 stack=16100K rep=2 time_ms=2293 check=ok 
+test=padding version=v1_5 atoms=10000 pad=64 rep=3 time_ms=1717 check=ok 
+test=padding version=v1_5 atoms=10000 pad=500 rep=3 time_ms=1781 check=ok 
+test=stack version=v1_5 atoms=10000 stack=4100K rep=3 time_ms=2290 check=ok 
+test=stack version=v1_5 atoms=10000 stack=8M rep=3 time_ms=2536 check=ok 
+test=stack version=v1_5 atoms=10000 stack=16100K rep=3 time_ms=2293 check=ok 
+== B: who clears the private copies ==
+test=touch version=pm atoms=20000 threads=48 rep=1 time_ms=4843 check=ok 
+test=touch version=first_touch atoms=20000 threads=48 rep=1 time_ms=4785 check=ok 
+test=touch version=pm atoms=28000 threads=48 rep=1 time_ms=12896 check=ok 
+test=touch version=first_touch atoms=28000 threads=48 rep=1 time_ms=9330 check=ok 
+test=touch version=pm atoms=40000 threads=48 rep=1 time_ms=34181 check=ok 
+test=touch version=first_touch atoms=40000 threads=48 rep=1 time_ms=18962 check=ok 
+test=touch version=pm atoms=20000 threads=48 rep=2 time_ms=4834 check=ok 
+test=touch version=first_touch atoms=20000 threads=48 rep=2 time_ms=5820 check=ok 
+test=touch version=pm atoms=28000 threads=48 rep=2 time_ms=12672 check=ok 
+test=touch version=first_touch atoms=28000 threads=48 rep=2 time_ms=9311 check=ok 
+test=touch version=pm atoms=40000 threads=48 rep=2 time_ms=34413 check=ok 
+test=touch version=first_touch atoms=40000 threads=48 rep=2 time_ms=18956 check=ok 
+== B: half the threads ==
+test=half version=v15 atoms=40000 threads=24 rep=1 time_ms=50059 check=ok 
+test=half version=pm atoms=40000 threads=24 rep=1 time_ms=37051 check=ok 
+test=half version=first_touch atoms=40000 threads=24 rep=1 time_ms=36872 check=ok 
+== C: counters, all threads together ==
+perfstat=v15_9000 cycles=135903528186 instructions=102996030571 r03=1527673944 r17=5458307 r23=601134477 r24=98633410149 
+perfstat=v15_10000 cycles=239312684560 instructions=110493881421 r03=1893334893 r17=5439531 r23=761805663 r24=198837446824 
+perfstat=v15_11000 cycles=198047954423 instructions=130845279447 r03=2293306399 r17=6298235 r23=716186621 r24=150251707372 
+perfstat=v15_10000_pad500 cycles=166569870648 instructions=112573603209 r03=1891001674 r17=5970698 r23=601442024 r24=125562840003 
+perfstat=v15_40000 cycles=2431727788353 instructions=1325117337830 r03=30444431500 r17=8952213170 r23=3456978858 r24=1942086001954 
+perfstat=pm_20000 cycles=457975760024 instructions=315626282492 r03=7692565197 r17=299971340 r23=2874613743 r24=356892182549 
+perfstat=pm_40000 cycles=3280029779865 instructions=1200672668184 r03=30659095081 r17=11966495891 r23=9207643263 r24=2898506399261 
+perfstat=first_touch_40000 cycles=1804378678857 instructions=1199506535549 r03=30630776549 r17=9320935792 r23=6068920618 r24=1427116332677 
+== perf record v15_9000: share of samples per function ==
+    87.38%  v15_9000            [.] computeAccelerations
+     5.07%  libgomp.so.1.0.0    [.] gomp_mutex_lock_slow
+     3.46%  libgomp.so.1.0.0    [.] gomp_team_barrier_wait_end
+     3.24%  libgomp.so.1.0.0    [.] gomp_barrier_wait_end
+     0.35%  libgomp.so.1.0.0    [.] __aarch64_cas4_acq
+     0.08%  libc-2.28.so        [.] __GI___memset_generic
+== perf record v15_10000: share of samples per function ==
+    93.90%  v15_10000          [.] computeAccelerations
+     1.95%  libgomp.so.1.0.0   [.] gomp_mutex_lock_slow
+     1.88%  libgomp.so.1.0.0   [.] gomp_team_barrier_wait_end
+     1.81%  libgomp.so.1.0.0   [.] gomp_barrier_wait_end
+     0.18%  libgomp.so.1.0.0   [.] __aarch64_cas4_acq
+     0.06%  libc-2.28.so       [.] __GI___memset_generic
+done
