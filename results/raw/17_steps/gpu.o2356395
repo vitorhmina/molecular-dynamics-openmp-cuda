@@ -1,0 +1,55 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-80GB, 81920 MiB, 580.196.11
+version=v2_2_cuda_split steps=200 rep=1 time_ms=705 check=ok setup_ms=0.663 startup_ms=428.810 first_ms=0.306 steps_ms=42.651 close_ms=101.736 main_ms=574.218 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=200 rep=1 time_ms=588 check=ok setup_ms=0.660 startup_ms=326.021 first_ms=0.273 steps_ms=29.943 close_ms=104.586 main_ms=461.530 dT=0.0e+00 dP=0.0e+00
+version=v2_2_cuda_split steps=500 rep=1 time_ms=636 check=ok setup_ms=0.671 startup_ms=305.059 first_ms=0.300 steps_ms=95.657 close_ms=96.009 main_ms=497.746 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=500 rep=1 time_ms=592 check=ok setup_ms=0.683 startup_ms=291.593 first_ms=0.260 steps_ms=72.739 close_ms=99.239 main_ms=464.560 dT=0.0e+00 dP=0.0e+00
+version=v2_2_cuda_split steps=1000 rep=1 time_ms=859 check=ok setup_ms=0.677 startup_ms=324.718 first_ms=0.294 steps_ms=191.160 close_ms=167.282 main_ms=684.178 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=1000 rep=1 time_ms=665 check=ok setup_ms=0.663 startup_ms=291.104 first_ms=0.254 steps_ms=147.477 close_ms=99.823 main_ms=539.374 dT=0.0e+00 dP=0.0e+00
+version=v2_2_cuda_split steps=2000 rep=1 time_ms=886 check=ok setup_ms=0.666 startup_ms=275.519 first_ms=0.290 steps_ms=382.709 close_ms=100.616 main_ms=759.851 dT=0.0e+00 dP=2.7e-09
+version=v2_3_cuda_pairs_once steps=2000 rep=1 time_ms=839 check=ok setup_ms=0.677 startup_ms=306.499 first_ms=0.257 steps_ms=293.992 close_ms=111.526 main_ms=712.997 dT=0.0e+00 dP=1.4e-09
+version=v2_2_cuda_split steps=5000 rep=1 time_ms=1841 check=ok setup_ms=0.829 startup_ms=578.857 first_ms=0.289 steps_ms=956.472 close_ms=100.905 main_ms=1637.409 dT=2.0e-03 dP=6.3e-03
+version=v2_3_cuda_pairs_once steps=5000 rep=1 time_ms=1660 check=MISMATCH setup_ms=0.762 startup_ms=376.664 first_ms=0.262 steps_ms=742.802 close_ms=108.530 main_ms=1229.101 dT=2.5e-03 dP=1.4e-02
+version=v2_2_cuda_split steps=200 rep=2 time_ms=680 check=ok setup_ms=0.709 startup_ms=336.664 first_ms=0.293 steps_ms=38.366 close_ms=100.423 main_ms=476.499 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=200 rep=2 time_ms=801 check=ok setup_ms=0.659 startup_ms=474.460 first_ms=0.267 steps_ms=32.704 close_ms=107.733 main_ms=615.870 dT=0.0e+00 dP=0.0e+00
+version=v2_2_cuda_split steps=500 rep=2 time_ms=754 check=ok setup_ms=0.659 startup_ms=355.932 first_ms=0.323 steps_ms=106.518 close_ms=106.731 main_ms=570.212 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=500 rep=2 time_ms=729 check=ok setup_ms=0.667 startup_ms=355.400 first_ms=0.277 steps_ms=81.110 close_ms=107.857 main_ms=545.356 dT=0.0e+00 dP=0.0e+00
+version=v2_2_cuda_split steps=1000 rep=2 time_ms=845 check=ok setup_ms=0.667 startup_ms=366.234 first_ms=0.307 steps_ms=206.272 close_ms=96.335 main_ms=669.863 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=1000 rep=2 time_ms=755 check=ok setup_ms=0.657 startup_ms=337.194 first_ms=0.260 steps_ms=146.621 close_ms=98.589 main_ms=583.366 dT=0.0e+00 dP=1.8e-13
+version=v2_2_cuda_split steps=2000 rep=2 time_ms=1024 check=ok setup_ms=0.668 startup_ms=352.026 first_ms=0.294 steps_ms=383.697 close_ms=102.524 main_ms=839.255 dT=0.0e+00 dP=2.7e-09
+version=v2_3_cuda_pairs_once steps=2000 rep=2 time_ms=953 check=ok setup_ms=0.676 startup_ms=362.145 first_ms=0.257 steps_ms=294.706 close_ms=122.505 main_ms=780.335 dT=0.0e+00 dP=1.5e-09
+version=v2_2_cuda_split steps=5000 rep=2 time_ms=1621 check=ok setup_ms=0.671 startup_ms=370.800 first_ms=0.293 steps_ms=958.251 close_ms=103.940 main_ms=1434.010 dT=2.0e-03 dP=6.3e-03
+version=v2_3_cuda_pairs_once steps=5000 rep=2 time_ms=1493 check=ok setup_ms=0.695 startup_ms=421.143 first_ms=0.242 steps_ms=736.569 close_ms=102.589 main_ms=1261.290 dT=7.1e-04 dP=1.2e-03
+version=v2_2_cuda_split steps=200 rep=3 time_ms=700 check=ok setup_ms=0.690 startup_ms=382.925 first_ms=0.333 steps_ms=38.688 close_ms=105.928 main_ms=528.612 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=200 rep=3 time_ms=654 check=ok setup_ms=0.658 startup_ms=343.625 first_ms=0.266 steps_ms=29.748 close_ms=98.868 main_ms=473.210 dT=0.0e+00 dP=0.0e+00
+version=v2_2_cuda_split steps=500 rep=3 time_ms=726 check=ok setup_ms=0.664 startup_ms=342.624 first_ms=0.300 steps_ms=96.076 close_ms=102.319 main_ms=542.030 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=500 rep=3 time_ms=702 check=ok setup_ms=0.666 startup_ms=343.809 first_ms=0.253 steps_ms=73.887 close_ms=102.649 main_ms=521.310 dT=0.0e+00 dP=0.0e+00
+version=v2_2_cuda_split steps=1000 rep=3 time_ms=792 check=ok setup_ms=0.682 startup_ms=326.207 first_ms=0.294 steps_ms=191.610 close_ms=98.479 main_ms=617.317 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=1000 rep=3 time_ms=760 check=ok setup_ms=0.647 startup_ms=333.374 first_ms=0.256 steps_ms=147.196 close_ms=103.455 main_ms=584.970 dT=0.0e+00 dP=9.1e-14
+version=v2_2_cuda_split steps=2000 rep=3 time_ms=999 check=ok setup_ms=0.659 startup_ms=340.438 first_ms=0.294 steps_ms=383.102 close_ms=98.117 main_ms=822.658 dT=0.0e+00 dP=2.7e-09
+version=v2_3_cuda_pairs_once steps=2000 rep=3 time_ms=951 check=ok setup_ms=0.690 startup_ms=352.779 first_ms=0.263 steps_ms=294.716 close_ms=109.812 main_ms=758.301 dT=0.0e+00 dP=1.0e-09
+version=v2_2_cuda_split steps=5000 rep=3 time_ms=1581 check=ok setup_ms=0.650 startup_ms=347.371 first_ms=0.290 steps_ms=958.686 close_ms=100.123 main_ms=1407.174 dT=2.0e-03 dP=6.3e-03
+version=v2_3_cuda_pairs_once steps=5000 rep=3 time_ms=1370 check=ok setup_ms=0.707 startup_ms=347.023 first_ms=0.242 steps_ms=737.183 close_ms=105.697 main_ms=1190.905 dT=9.4e-04 dP=8.9e-03
+version=v2_2_cuda_split steps=200 rep=4 time_ms=669 check=ok setup_ms=0.695 startup_ms=343.462 first_ms=0.289 steps_ms=38.551 close_ms=101.742 main_ms=484.787 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=200 rep=4 time_ms=668 check=ok setup_ms=0.666 startup_ms=347.405 first_ms=0.253 steps_ms=29.620 close_ms=102.908 main_ms=480.895 dT=0.0e+00 dP=0.0e+00
+version=v2_2_cuda_split steps=500 rep=4 time_ms=717 check=ok setup_ms=0.665 startup_ms=343.529 first_ms=0.304 steps_ms=95.942 close_ms=103.643 main_ms=544.129 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=500 rep=4 time_ms=697 check=ok setup_ms=0.674 startup_ms=337.591 first_ms=0.250 steps_ms=73.843 close_ms=102.056 main_ms=514.456 dT=0.0e+00 dP=0.0e+00
+version=v2_2_cuda_split steps=1000 rep=4 time_ms=815 check=ok setup_ms=0.654 startup_ms=338.501 first_ms=0.288 steps_ms=191.313 close_ms=103.059 main_ms=633.862 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=1000 rep=4 time_ms=780 check=ok setup_ms=0.649 startup_ms=348.592 first_ms=0.254 steps_ms=147.542 close_ms=101.500 main_ms=598.581 dT=0.0e+00 dP=9.1e-14
+version=v2_2_cuda_split steps=2000 rep=4 time_ms=1023 check=ok setup_ms=0.664 startup_ms=336.974 first_ms=0.293 steps_ms=384.433 close_ms=108.813 main_ms=831.229 dT=0.0e+00 dP=2.7e-09
+version=v2_3_cuda_pairs_once steps=2000 rep=4 time_ms=911 check=ok setup_ms=0.692 startup_ms=331.696 first_ms=0.262 steps_ms=294.692 close_ms=102.438 main_ms=729.822 dT=0.0e+00 dP=1.4e-09
+version=v2_2_cuda_split steps=5000 rep=4 time_ms=1595 check=ok setup_ms=0.675 startup_ms=349.852 first_ms=0.289 steps_ms=956.141 close_ms=105.441 main_ms=1412.459 dT=2.0e-03 dP=6.3e-03
+version=v2_3_cuda_pairs_once steps=5000 rep=4 time_ms=1475 check=ok setup_ms=0.705 startup_ms=391.744 first_ms=0.247 steps_ms=737.409 close_ms=104.360 main_ms=1234.517 dT=1.3e-03 dP=3.1e-03
+version=v2_2_cuda_split steps=200 rep=5 time_ms=731 check=ok setup_ms=0.706 startup_ms=397.091 first_ms=0.290 steps_ms=38.464 close_ms=104.522 main_ms=541.122 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=200 rep=5 time_ms=623 check=ok setup_ms=0.674 startup_ms=324.930 first_ms=0.252 steps_ms=29.407 close_ms=98.684 main_ms=453.991 dT=0.0e+00 dP=0.0e+00
+version=v2_2_cuda_split steps=500 rep=5 time_ms=730 check=ok setup_ms=0.683 startup_ms=341.221 first_ms=0.302 steps_ms=95.903 close_ms=103.897 main_ms=542.047 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=500 rep=5 time_ms=701 check=ok setup_ms=0.679 startup_ms=343.000 first_ms=0.255 steps_ms=73.934 close_ms=102.393 main_ms=520.306 dT=0.0e+00 dP=0.0e+00
+version=v2_2_cuda_split steps=1000 rep=5 time_ms=784 check=ok setup_ms=0.674 startup_ms=319.792 first_ms=0.304 steps_ms=191.583 close_ms=98.042 main_ms=610.439 dT=0.0e+00 dP=0.0e+00
+version=v2_3_cuda_pairs_once steps=1000 rep=5 time_ms=760 check=ok setup_ms=0.666 startup_ms=335.192 first_ms=0.251 steps_ms=147.393 close_ms=98.939 main_ms=582.492 dT=0.0e+00 dP=9.1e-14
+version=v2_2_cuda_split steps=2000 rep=5 time_ms=995 check=ok setup_ms=0.662 startup_ms=337.233 first_ms=0.295 steps_ms=383.029 close_ms=103.403 main_ms=824.673 dT=0.0e+00 dP=2.7e-09
+version=v2_3_cuda_pairs_once steps=2000 rep=5 time_ms=943 check=ok setup_ms=0.671 startup_ms=347.769 first_ms=0.252 steps_ms=294.853 close_ms=113.521 main_ms=757.111 dT=0.0e+00 dP=1.1e-09
+version=v2_2_cuda_split steps=5000 rep=5 time_ms=1580 check=ok setup_ms=0.675 startup_ms=348.116 first_ms=0.286 steps_ms=956.169 close_ms=100.895 main_ms=1406.188 dT=2.0e-03 dP=6.3e-03
+version=v2_3_cuda_pairs_once steps=5000 rep=5 time_ms=1369 check=ok setup_ms=0.686 startup_ms=352.426 first_ms=0.246 steps_ms=736.531 close_ms=103.971 main_ms=1193.912 dT=1.1e-03 dP=2.7e-03
+done

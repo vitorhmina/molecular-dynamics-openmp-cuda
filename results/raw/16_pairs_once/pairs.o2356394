@@ -1,0 +1,125 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 580.196.11
+version=v2_2 arch=default atoms=5000 rep=1 time_ms=1291 check=ok setup_ms=0.673 startup_ms=949.388 first_ms=9.910 steps_ms=47.739 close_ms=123.985 main_ms=1131.742
+version=v2_2 arch=sm_80 atoms=5000 rep=1 time_ms=1173 check=ok setup_ms=0.658 startup_ms=629.736 first_ms=0.345 steps_ms=47.765 close_ms=329.003 main_ms=1007.556
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=5000 rep=1 time_ms=1274 check=ok setup_ms=0.664 startup_ms=641.867 first_ms=0.309 steps_ms=44.044 close_ms=396.980 main_ms=1083.906
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=5000 rep=1 time_ms=1243 check=ok setup_ms=0.711 startup_ms=649.461 first_ms=0.285 steps_ms=37.493 close_ms=385.068 main_ms=1073.066
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=5000 rep=1 time_ms=1237 check=ok setup_ms=0.667 startup_ms=649.655 first_ms=0.275 steps_ms=36.029 close_ms=377.711 main_ms=1064.381
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=5000 rep=1 time_ms=1201 check=ok setup_ms=0.680 startup_ms=633.091 first_ms=1.486 steps_ms=279.316 close_ms=144.809 main_ms=1059.422
+version=v2_2 arch=default atoms=10000 rep=1 time_ms=1140 check=ok setup_ms=1.237 startup_ms=588.966 first_ms=7.009 steps_ms=131.026 close_ms=252.990 main_ms=981.272
+version=v2_2 arch=sm_80 atoms=10000 rep=1 time_ms=1248 check=ok setup_ms=1.222 startup_ms=594.948 first_ms=0.752 steps_ms=129.826 close_ms=379.127 main_ms=1105.928
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=10000 rep=1 time_ms=1122 check=ok setup_ms=1.219 startup_ms=570.900 first_ms=0.594 steps_ms=98.720 close_ms=304.415 main_ms=975.891
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=10000 rep=1 time_ms=1111 check=ok setup_ms=1.218 startup_ms=563.382 first_ms=0.518 steps_ms=84.202 close_ms=318.326 main_ms=967.688
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=10000 rep=1 time_ms=1247 check=ok setup_ms=1.227 startup_ms=607.314 first_ms=0.560 steps_ms=96.465 close_ms=368.222 main_ms=1073.828
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=10000 rep=1 time_ms=2009 check=ok setup_ms=1.231 startup_ms=639.821 first_ms=5.904 steps_ms=957.220 close_ms=254.789 main_ms=1859.015
+version=v2_2 arch=default atoms=20000 rep=1 time_ms=1676 check=ok setup_ms=2.351 startup_ms=557.231 first_ms=8.617 steps_ms=477.568 close_ms=335.572 main_ms=1381.402
+version=v2_2 arch=sm_80 atoms=20000 rep=1 time_ms=1456 check=ok setup_ms=2.379 startup_ms=421.302 first_ms=2.476 steps_ms=480.756 close_ms=389.382 main_ms=1296.361
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=20000 rep=1 time_ms=1216 check=ok setup_ms=2.352 startup_ms=601.404 first_ms=1.694 steps_ms=321.886 close_ms=107.437 main_ms=1034.815
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=20000 rep=1 time_ms=1727 check=ok setup_ms=2.382 startup_ms=803.220 first_ms=1.574 steps_ms=296.088 close_ms=485.627 main_ms=1588.945
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=20000 rep=1 time_ms=1220 check=ok setup_ms=2.332 startup_ms=475.859 first_ms=1.544 steps_ms=291.111 close_ms=301.222 main_ms=1072.113
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=20000 rep=1 time_ms=3443 check=ok setup_ms=2.378 startup_ms=553.633 first_ms=11.836 steps_ms=2381.880 close_ms=351.440 main_ms=3301.230
+version=v2_2 arch=default atoms=40000 rep=1 time_ms=2868 check=ok setup_ms=4.270 startup_ms=585.673 first_ms=15.376 steps_ms=1846.916 close_ms=245.307 main_ms=2697.589
+version=v2_2 arch=sm_80 atoms=40000 rep=1 time_ms=2804 check=ok setup_ms=4.254 startup_ms=599.426 first_ms=9.246 steps_ms=1849.899 close_ms=181.892 main_ms=2644.767
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=40000 rep=1 time_ms=2229 check=ok setup_ms=4.296 startup_ms=554.533 first_ms=6.092 steps_ms=1211.590 close_ms=352.440 main_ms=2128.998
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=40000 rep=1 time_ms=2253 check=ok setup_ms=4.285 startup_ms=486.573 first_ms=5.742 steps_ms=1140.336 close_ms=443.398 main_ms=2080.390
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=40000 rep=1 time_ms=2049 check=ok setup_ms=4.265 startup_ms=508.502 first_ms=5.690 steps_ms=1131.607 close_ms=255.737 main_ms=1905.846
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=40000 rep=1 time_ms=8248 check=ok setup_ms=4.265 startup_ms=685.014 first_ms=35.738 steps_ms=7202.300 close_ms=175.139 main_ms=8102.509
+version=v2_2 arch=default atoms=5000 rep=2 time_ms=1152 check=ok setup_ms=0.672 startup_ms=842.979 first_ms=6.700 steps_ms=37.685 close_ms=114.166 main_ms=1002.250
+version=v2_2 arch=sm_80 atoms=5000 rep=2 time_ms=1244 check=ok setup_ms=0.680 startup_ms=853.269 first_ms=0.336 steps_ms=47.142 close_ms=126.601 main_ms=1028.072
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=5000 rep=2 time_ms=1117 check=ok setup_ms=0.669 startup_ms=718.497 first_ms=0.310 steps_ms=44.072 close_ms=119.978 main_ms=883.569
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=5000 rep=2 time_ms=1115 check=ok setup_ms=0.713 startup_ms=725.619 first_ms=0.281 steps_ms=37.187 close_ms=125.614 main_ms=889.454
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=5000 rep=2 time_ms=1035 check=ok setup_ms=0.674 startup_ms=691.632 first_ms=0.240 steps_ms=29.123 close_ms=101.861 main_ms=823.573
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=5000 rep=2 time_ms=1705 check=ok setup_ms=0.674 startup_ms=697.349 first_ms=1.478 steps_ms=241.876 close_ms=481.619 main_ms=1423.041
+version=v2_2 arch=default atoms=10000 rep=2 time_ms=1138 check=ok setup_ms=1.236 startup_ms=357.668 first_ms=7.241 steps_ms=129.630 close_ms=332.442 main_ms=828.259
+version=v2_2 arch=sm_80 atoms=10000 rep=2 time_ms=1175 check=ok setup_ms=1.224 startup_ms=399.166 first_ms=0.746 steps_ms=129.757 close_ms=325.485 main_ms=856.419
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=10000 rep=2 time_ms=933 check=ok setup_ms=1.255 startup_ms=395.360 first_ms=0.594 steps_ms=98.735 close_ms=333.150 main_ms=829.134
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=10000 rep=2 time_ms=1053 check=ok setup_ms=1.251 startup_ms=517.248 first_ms=0.525 steps_ms=83.762 close_ms=344.081 main_ms=946.907
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=10000 rep=2 time_ms=872 check=ok setup_ms=1.218 startup_ms=505.935 first_ms=0.516 steps_ms=83.313 close_ms=121.326 main_ms=712.350
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=10000 rep=2 time_ms=2120 check=ok setup_ms=1.220 startup_ms=696.271 first_ms=5.912 steps_ms=969.805 close_ms=339.575 main_ms=2012.832
+version=v2_2 arch=default atoms=20000 rep=2 time_ms=1548 check=ok setup_ms=2.299 startup_ms=509.507 first_ms=8.625 steps_ms=480.549 close_ms=394.110 main_ms=1395.161
+version=v2_2 arch=sm_80 atoms=20000 rep=2 time_ms=1646 check=ok setup_ms=2.303 startup_ms=622.567 first_ms=2.474 steps_ms=479.181 close_ms=440.155 main_ms=1546.724
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=20000 rep=2 time_ms=1405 check=ok setup_ms=2.317 startup_ms=541.797 first_ms=1.703 steps_ms=320.691 close_ms=242.692 main_ms=1109.257
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=20000 rep=2 time_ms=1131 check=ok setup_ms=2.309 startup_ms=395.699 first_ms=1.573 steps_ms=298.915 close_ms=162.643 main_ms=861.176
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=20000 rep=2 time_ms=1110 check=ok setup_ms=2.358 startup_ms=386.901 first_ms=1.545 steps_ms=293.762 close_ms=150.786 main_ms=835.394
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=20000 rep=2 time_ms=3218 check=ok setup_ms=2.305 startup_ms=400.340 first_ms=11.866 steps_ms=2380.701 close_ms=262.916 main_ms=3058.175
+version=v2_2 arch=default atoms=40000 rep=2 time_ms=2750 check=ok setup_ms=4.252 startup_ms=618.218 first_ms=15.482 steps_ms=1848.266 close_ms=116.346 main_ms=2602.612
+version=v2_2 arch=sm_80 atoms=40000 rep=2 time_ms=3336 check=ok setup_ms=4.254 startup_ms=667.976 first_ms=9.250 steps_ms=1848.769 close_ms=632.293 main_ms=3162.597
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=40000 rep=2 time_ms=2045 check=ok setup_ms=4.266 startup_ms=353.743 first_ms=6.091 steps_ms=1213.567 close_ms=311.366 main_ms=1889.083
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=40000 rep=2 time_ms=2053 check=ok setup_ms=4.298 startup_ms=582.027 first_ms=5.747 steps_ms=1140.390 close_ms=103.483 main_ms=1835.995
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=40000 rep=2 time_ms=2425 check=ok setup_ms=4.278 startup_ms=700.069 first_ms=5.684 steps_ms=1133.227 close_ms=379.075 main_ms=2222.385
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=40000 rep=2 time_ms=8463 check=ok setup_ms=4.254 startup_ms=592.013 first_ms=35.674 steps_ms=7200.984 close_ms=428.572 main_ms=8261.546
+version=v2_2 arch=default atoms=5000 rep=3 time_ms=1166 check=ok setup_ms=0.673 startup_ms=597.919 first_ms=6.609 steps_ms=37.736 close_ms=356.281 main_ms=999.268
+version=v2_2 arch=sm_80 atoms=5000 rep=3 time_ms=2356 check=ok setup_ms=0.669 startup_ms=1731.861 first_ms=0.339 steps_ms=47.846 close_ms=350.157 main_ms=2130.915
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=5000 rep=3 time_ms=1108 check=ok setup_ms=0.671 startup_ms=728.482 first_ms=0.322 steps_ms=44.075 close_ms=117.335 main_ms=890.934
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=5000 rep=3 time_ms=1121 check=ok setup_ms=0.674 startup_ms=729.668 first_ms=0.277 steps_ms=37.163 close_ms=121.148 main_ms=888.981
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=5000 rep=3 time_ms=1100 check=ok setup_ms=0.673 startup_ms=721.912 first_ms=0.279 steps_ms=36.116 close_ms=120.085 main_ms=879.104
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=5000 rep=3 time_ms=1642 check=ok setup_ms=0.667 startup_ms=756.293 first_ms=1.344 steps_ms=239.332 close_ms=312.966 main_ms=1310.653
+version=v2_2 arch=default atoms=10000 rep=3 time_ms=1005 check=ok setup_ms=1.213 startup_ms=410.353 first_ms=8.054 steps_ms=129.515 close_ms=364.978 main_ms=914.157
+version=v2_2 arch=sm_80 atoms=10000 rep=3 time_ms=1109 check=ok setup_ms=1.214 startup_ms=515.702 first_ms=0.744 steps_ms=129.856 close_ms=361.176 main_ms=1008.732
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=10000 rep=3 time_ms=1109 check=ok setup_ms=1.222 startup_ms=514.138 first_ms=0.595 steps_ms=98.596 close_ms=377.363 main_ms=991.961
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=10000 rep=3 time_ms=1168 check=ok setup_ms=1.223 startup_ms=551.777 first_ms=0.519 steps_ms=83.848 close_ms=410.552 main_ms=1047.958
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=10000 rep=3 time_ms=1191 check=ok setup_ms=1.229 startup_ms=576.416 first_ms=0.613 steps_ms=105.160 close_ms=384.700 main_ms=1068.160
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=10000 rep=3 time_ms=2219 check=ok setup_ms=1.211 startup_ms=565.486 first_ms=6.073 steps_ms=984.790 close_ms=502.249 main_ms=2059.857
+version=v2_2 arch=default atoms=20000 rep=3 time_ms=1563 check=ok setup_ms=2.306 startup_ms=587.996 first_ms=9.097 steps_ms=478.728 close_ms=393.135 main_ms=1471.308
+version=v2_2 arch=sm_80 atoms=20000 rep=3 time_ms=1555 check=ok setup_ms=2.341 startup_ms=510.572 first_ms=2.477 steps_ms=480.646 close_ms=404.104 main_ms=1400.186
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=20000 rep=3 time_ms=1328 check=ok setup_ms=2.326 startup_ms=627.112 first_ms=1.696 steps_ms=321.978 close_ms=116.529 main_ms=1069.677
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=20000 rep=3 time_ms=1491 check=ok setup_ms=2.317 startup_ms=640.811 first_ms=1.564 steps_ms=299.169 close_ms=234.430 main_ms=1178.349
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=20000 rep=3 time_ms=1190 check=ok setup_ms=2.323 startup_ms=399.976 first_ms=1.554 steps_ms=293.843 close_ms=172.061 main_ms=869.794
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=20000 rep=3 time_ms=3115 check=ok setup_ms=2.333 startup_ms=408.560 first_ms=11.994 steps_ms=2383.118 close_ms=109.911 main_ms=2915.958
+version=v2_2 arch=default atoms=40000 rep=3 time_ms=3179 check=ok setup_ms=4.266 startup_ms=679.574 first_ms=15.730 steps_ms=1850.325 close_ms=426.336 main_ms=2976.277
+version=v2_2 arch=sm_80 atoms=40000 rep=3 time_ms=2844 check=ok setup_ms=4.257 startup_ms=607.080 first_ms=9.248 steps_ms=1850.501 close_ms=132.303 main_ms=2603.436
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=40000 rep=3 time_ms=2611 check=ok setup_ms=5.571 startup_ms=825.534 first_ms=6.096 steps_ms=1213.357 close_ms=356.646 main_ms=2407.253
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=40000 rep=3 time_ms=2029 check=ok setup_ms=4.275 startup_ms=583.267 first_ms=5.742 steps_ms=1139.933 close_ms=103.518 main_ms=1836.782
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=40000 rep=3 time_ms=2359 check=ok setup_ms=4.251 startup_ms=612.091 first_ms=5.684 steps_ms=1142.405 close_ms=370.349 main_ms=2134.828
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=40000 rep=3 time_ms=8164 check=ok setup_ms=4.282 startup_ms=593.479 first_ms=35.611 steps_ms=7192.813 close_ms=134.550 main_ms=7960.782
+version=v2_2 arch=default atoms=5000 rep=4 time_ms=963 check=ok setup_ms=0.700 startup_ms=628.250 first_ms=6.714 steps_ms=37.737 close_ms=100.925 main_ms=774.369
+version=v2_2 arch=sm_80 atoms=5000 rep=4 time_ms=1074 check=ok setup_ms=0.673 startup_ms=693.914 first_ms=0.313 steps_ms=42.971 close_ms=119.061 main_ms=856.976
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=5000 rep=4 time_ms=1032 check=ok setup_ms=0.682 startup_ms=681.435 first_ms=0.271 steps_ms=35.605 close_ms=101.320 main_ms=819.353
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=5000 rep=4 time_ms=1066 check=ok setup_ms=0.660 startup_ms=678.694 first_ms=0.289 steps_ms=37.218 close_ms=119.227 main_ms=836.129
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=5000 rep=4 time_ms=1137 check=ok setup_ms=0.674 startup_ms=750.902 first_ms=0.275 steps_ms=36.044 close_ms=144.697 main_ms=932.636
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=5000 rep=4 time_ms=1626 check=ok setup_ms=0.663 startup_ms=720.439 first_ms=1.474 steps_ms=279.115 close_ms=470.296 main_ms=1472.045
+version=v2_2 arch=default atoms=10000 rep=4 time_ms=1131 check=ok setup_ms=1.219 startup_ms=338.051 first_ms=7.566 steps_ms=129.378 close_ms=445.191 main_ms=921.447
+version=v2_2 arch=sm_80 atoms=10000 rep=4 time_ms=1164 check=ok setup_ms=1.207 startup_ms=616.755 first_ms=0.747 steps_ms=131.253 close_ms=250.908 main_ms=1000.915
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=10000 rep=4 time_ms=1109 check=ok setup_ms=1.207 startup_ms=576.144 first_ms=0.600 steps_ms=100.451 close_ms=265.206 main_ms=943.645
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=10000 rep=4 time_ms=1230 check=ok setup_ms=1.218 startup_ms=809.998 first_ms=0.628 steps_ms=106.947 close_ms=113.523 main_ms=1032.355
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=10000 rep=4 time_ms=979 check=ok setup_ms=1.250 startup_ms=603.791 first_ms=0.512 steps_ms=82.588 close_ms=120.095 main_ms=808.276
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=10000 rep=4 time_ms=2229 check=ok setup_ms=1.229 startup_ms=637.666 first_ms=4.690 steps_ms=923.408 close_ms=499.883 main_ms=2066.924
+version=v2_2 arch=default atoms=20000 rep=4 time_ms=1347 check=ok setup_ms=2.319 startup_ms=389.749 first_ms=8.968 steps_ms=479.857 close_ms=309.132 main_ms=1190.092
+version=v2_2 arch=sm_80 atoms=20000 rep=4 time_ms=1686 check=ok setup_ms=2.325 startup_ms=596.558 first_ms=2.483 steps_ms=482.319 close_ms=436.320 main_ms=1520.052
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=20000 rep=4 time_ms=1392 check=ok setup_ms=2.321 startup_ms=601.419 first_ms=1.692 steps_ms=322.264 close_ms=287.654 main_ms=1215.442
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=20000 rep=4 time_ms=1375 check=ok setup_ms=2.349 startup_ms=510.037 first_ms=1.571 steps_ms=299.135 close_ms=370.016 main_ms=1183.147
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=20000 rep=4 time_ms=1224 check=ok setup_ms=2.322 startup_ms=644.146 first_ms=1.544 steps_ms=292.300 close_ms=96.975 main_ms=1037.323
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=20000 rep=4 time_ms=3274 check=ok setup_ms=2.314 startup_ms=695.841 first_ms=11.844 steps_ms=2380.374 close_ms=97.600 main_ms=3188.014
+version=v2_2 arch=default atoms=40000 rep=4 time_ms=2334 check=ok setup_ms=4.253 startup_ms=282.897 first_ms=15.870 steps_ms=1837.943 close_ms=102.166 main_ms=2243.183
+version=v2_2 arch=sm_80 atoms=40000 rep=4 time_ms=2409 check=ok setup_ms=4.240 startup_ms=345.587 first_ms=9.252 steps_ms=1839.777 close_ms=101.659 main_ms=2300.562
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=40000 rep=4 time_ms=1699 check=ok setup_ms=4.250 startup_ms=272.896 first_ms=6.093 steps_ms=1205.883 close_ms=114.698 main_ms=1603.865
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=40000 rep=4 time_ms=1597 check=ok setup_ms=4.268 startup_ms=270.588 first_ms=5.739 steps_ms=1134.125 close_ms=96.325 main_ms=1511.094
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=40000 rep=4 time_ms=1589 check=ok setup_ms=4.266 startup_ms=271.491 first_ms=5.692 steps_ms=1125.391 close_ms=96.890 main_ms=1503.777
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=40000 rep=4 time_ms=7675 check=ok setup_ms=4.299 startup_ms=285.953 first_ms=35.672 steps_ms=7154.910 close_ms=107.192 main_ms=7588.095
+version=v2_2 arch=default atoms=5000 rep=5 time_ms=522 check=ok setup_ms=0.677 startup_ms=283.872 first_ms=6.507 steps_ms=37.808 close_ms=101.694 main_ms=430.605
+version=v2_2 arch=sm_80 atoms=5000 rep=5 time_ms=529 check=ok setup_ms=0.698 startup_ms=296.092 first_ms=0.293 steps_ms=37.730 close_ms=100.904 main_ms=435.757
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=5000 rep=5 time_ms=489 check=ok setup_ms=0.666 startup_ms=267.242 first_ms=0.271 steps_ms=35.450 close_ms=98.310 main_ms=401.978
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=5000 rep=5 time_ms=486 check=ok setup_ms=0.705 startup_ms=267.920 first_ms=0.242 steps_ms=29.219 close_ms=104.099 main_ms=402.225
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=5000 rep=5 time_ms=487 check=ok setup_ms=0.667 startup_ms=273.961 first_ms=0.246 steps_ms=28.989 close_ms=95.955 main_ms=399.860
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=5000 rep=5 time_ms=673 check=ok setup_ms=0.677 startup_ms=270.170 first_ms=1.167 steps_ms=216.523 close_ms=99.311 main_ms=587.888
+version=v2_2 arch=default atoms=10000 rep=5 time_ms=589 check=ok setup_ms=1.211 startup_ms=267.441 first_ms=7.055 steps_ms=129.489 close_ms=98.351 main_ms=503.588
+version=v2_2 arch=sm_80 atoms=10000 rep=5 time_ms=593 check=ok setup_ms=1.246 startup_ms=278.613 first_ms=0.746 steps_ms=129.549 close_ms=97.356 main_ms=507.548
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=10000 rep=5 time_ms=559 check=ok setup_ms=1.226 startup_ms=268.745 first_ms=0.586 steps_ms=98.667 close_ms=100.678 main_ms=469.943
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=10000 rep=5 time_ms=544 check=ok setup_ms=1.214 startup_ms=266.040 first_ms=0.517 steps_ms=83.786 close_ms=100.892 main_ms=452.491
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=10000 rep=5 time_ms=527 check=ok setup_ms=1.236 startup_ms=262.800 first_ms=0.505 steps_ms=82.392 close_ms=95.164 main_ms=442.138
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=10000 rep=5 time_ms=1378 check=ok setup_ms=1.251 startup_ms=268.731 first_ms=4.594 steps_ms=918.990 close_ms=98.305 main_ms=1291.916
+version=v2_2 arch=default atoms=20000 rep=5 time_ms=959 check=ok setup_ms=2.340 startup_ms=279.736 first_ms=9.121 steps_ms=476.260 close_ms=101.430 main_ms=868.935
+version=v2_2 arch=sm_80 atoms=20000 rep=5 time_ms=948 check=ok setup_ms=2.345 startup_ms=275.923 first_ms=2.482 steps_ms=477.562 close_ms=101.347 main_ms=859.697
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=20000 rep=5 time_ms=810 check=ok setup_ms=2.347 startup_ms=295.709 first_ms=1.690 steps_ms=320.693 close_ms=99.781 main_ms=720.258
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=20000 rep=5 time_ms=787 check=ok setup_ms=2.346 startup_ms=287.895 first_ms=1.563 steps_ms=296.089 close_ms=99.739 main_ms=687.674
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=20000 rep=5 time_ms=786 check=ok setup_ms=2.342 startup_ms=274.813 first_ms=1.544 steps_ms=290.983 close_ms=100.160 main_ms=669.887
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=20000 rep=5 time_ms=2839 check=ok setup_ms=2.343 startup_ms=273.123 first_ms=11.773 steps_ms=2368.227 close_ms=97.110 main_ms=2752.622
+version=v2_2 arch=default atoms=40000 rep=5 time_ms=2370 check=ok setup_ms=4.307 startup_ms=267.754 first_ms=15.234 steps_ms=1841.010 close_ms=102.587 main_ms=2230.940
+version=v2_2 arch=sm_80 atoms=40000 rep=5 time_ms=2238 check=ok setup_ms=5.606 startup_ms=244.294 first_ms=9.252 steps_ms=1843.011 close_ms=99.157 main_ms=2201.369
+version=v2_3 arch=sm_80 shares=8 shared=1 atoms=40000 rep=5 time_ms=1636 check=ok setup_ms=4.274 startup_ms=283.072 first_ms=6.100 steps_ms=1205.720 close_ms=101.319 main_ms=1600.528
+version=v2_3 arch=sm_80 shares=32 shared=1 atoms=40000 rep=5 time_ms=1519 check=ok setup_ms=4.286 startup_ms=232.959 first_ms=5.744 steps_ms=1134.080 close_ms=101.713 main_ms=1478.832
+version=v2_3 arch=sm_80 shares=64 shared=1 atoms=40000 rep=5 time_ms=1512 check=ok setup_ms=4.271 startup_ms=241.824 first_ms=5.688 steps_ms=1125.372 close_ms=99.389 main_ms=1476.591
+version=v2_3 arch=sm_80 shares=32 shared=0 atoms=40000 rep=5 time_ms=7593 check=ok setup_ms=4.296 startup_ms=261.634 first_ms=35.479 steps_ms=7150.975 close_ms=104.188 main_ms=7556.625
+done

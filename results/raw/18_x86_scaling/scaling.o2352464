@@ -1,0 +1,50 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+CPU(s):              128
+Model name:          AMD EPYC 7742 64-Core Processor
+version=vectorized threads=1 atoms=5000 rep=1 time_ms=9157 check=ok 
+version=vectorized threads=2 atoms=5000 rep=1 time_ms=4619 check=ok 
+version=vectorized threads=4 atoms=5000 rep=1 time_ms=2333 check=ok 
+version=vectorized threads=8 atoms=5000 rep=1 time_ms=1190 check=ok 
+version=vectorized threads=16 atoms=5000 rep=1 time_ms=620 check=ok 
+version=vectorized threads=32 atoms=5000 rep=1 time_ms=351 check=ok 
+version=vectorized threads=64 atoms=5000 rep=1 time_ms=209 check=ok 
+version=vectorized threads=128 atoms=5000 rep=1 time_ms=151 check=ok 
+version=vectorized threads=8 atoms=20000 rep=1 time_ms=18488 check=ok 
+version=vectorized threads=16 atoms=20000 rep=1 time_ms=9233 check=ok 
+version=vectorized threads=32 atoms=20000 rep=1 time_ms=4708 check=ok 
+version=vectorized threads=64 atoms=20000 rep=1 time_ms=2463 check=ok 
+version=vectorized threads=128 atoms=20000 rep=1 time_ms=1539 check=ok 
+version=vectorized threads=2 atoms=2500 rep=1 time_ms=1187 check=ok 
+version=vectorized threads=32 atoms=10000 rep=1 time_ms=1250 check=ok 
+version=vectorized threads=1 atoms=5000 rep=2 time_ms=9136 check=ok 
+version=vectorized threads=2 atoms=5000 rep=2 time_ms=4603 check=ok 
+version=vectorized threads=4 atoms=5000 rep=2 time_ms=2333 check=ok 
+version=vectorized threads=8 atoms=5000 rep=2 time_ms=1184 check=ok 
+version=vectorized threads=16 atoms=5000 rep=2 time_ms=617 check=ok 
+version=vectorized threads=32 atoms=5000 rep=2 time_ms=351 check=ok 
+version=vectorized threads=64 atoms=5000 rep=2 time_ms=208 check=ok 
+version=vectorized threads=128 atoms=5000 rep=2 time_ms=151 check=ok 
+version=vectorized threads=8 atoms=20000 rep=2 time_ms=18490 check=ok 
+version=vectorized threads=16 atoms=20000 rep=2 time_ms=9331 check=ok 
+version=vectorized threads=32 atoms=20000 rep=2 time_ms=4754 check=ok 
+version=vectorized threads=64 atoms=20000 rep=2 time_ms=2461 check=ok 
+version=vectorized threads=128 atoms=20000 rep=2 time_ms=1541 check=ok 
+version=vectorized threads=2 atoms=2500 rep=2 time_ms=1187 check=ok 
+version=vectorized threads=32 atoms=10000 rep=2 time_ms=1246 check=ok 
+version=vectorized threads=1 atoms=5000 rep=3 time_ms=9127 check=ok 
+version=vectorized threads=2 atoms=5000 rep=3 time_ms=4600 check=ok 
+version=vectorized threads=4 atoms=5000 rep=3 time_ms=2333 check=ok 
+version=vectorized threads=8 atoms=5000 rep=3 time_ms=1183 check=ok 
+version=vectorized threads=16 atoms=5000 rep=3 time_ms=617 check=ok 
+version=vectorized threads=32 atoms=5000 rep=3 time_ms=350 check=ok 
+version=vectorized threads=64 atoms=5000 rep=3 time_ms=210 check=ok 
+version=vectorized threads=128 atoms=5000 rep=3 time_ms=153 check=ok 
+version=vectorized threads=8 atoms=20000 rep=3 time_ms=18404 check=ok 
+version=vectorized threads=16 atoms=20000 rep=3 time_ms=9247 check=ok 
+version=vectorized threads=32 atoms=20000 rep=3 time_ms=4737 check=ok 
+version=vectorized threads=64 atoms=20000 rep=3 time_ms=2484 check=ok 
+version=vectorized threads=128 atoms=20000 rep=3 time_ms=1558 check=ok 
+version=vectorized threads=2 atoms=2500 rep=3 time_ms=1189 check=ok 
+version=vectorized threads=32 atoms=10000 rep=3 time_ms=1249 check=ok 
+done

@@ -1,0 +1,35 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+CPU(s):              128
+Model name:          AMD EPYC 7742 64-Core Processor
+version=v1_5_tuned_simd threads=128 steps=200 rep=1 time_ms=319 check=ok  dT=0.0e+00 dP=0.0e+00
+version=vectorized threads=128 steps=200 rep=1 time_ms=151 check=ok  dT=0.0e+00 dP=0.0e+00
+version=v1_5_tuned_simd threads=128 steps=500 rep=1 time_ms=760 check=ok  dT=0.0e+00 dP=0.0e+00
+version=vectorized threads=128 steps=500 rep=1 time_ms=351 check=ok  dT=0.0e+00 dP=0.0e+00
+version=v1_5_tuned_simd threads=128 steps=1000 rep=1 time_ms=1525 check=ok  dT=0.0e+00 dP=1.8e-13
+version=vectorized threads=128 steps=1000 rep=1 time_ms=686 check=ok  dT=0.0e+00 dP=9.1e-14
+version=v1_5_tuned_simd threads=128 steps=2000 rep=1 time_ms=3979 check=ok  dT=0.0e+00 dP=1.0e-10
+version=vectorized threads=128 steps=2000 rep=1 time_ms=1302 check=ok  dT=0.0e+00 dP=1.5e-09
+version=v1_5_tuned_simd threads=128 steps=5000 rep=1 time_ms=10644 check=ok  dT=1.3e-04 dP=3.2e-03
+version=vectorized threads=128 steps=5000 rep=1 time_ms=2982 check=ok  dT=7.4e-04 dP=8.3e-04
+version=v1_5_tuned_simd threads=128 steps=200 rep=2 time_ms=334 check=ok  dT=0.0e+00 dP=0.0e+00
+version=vectorized threads=128 steps=200 rep=2 time_ms=155 check=ok  dT=0.0e+00 dP=0.0e+00
+version=v1_5_tuned_simd threads=128 steps=500 rep=2 time_ms=791 check=ok  dT=0.0e+00 dP=0.0e+00
+version=vectorized threads=128 steps=500 rep=2 time_ms=354 check=ok  dT=0.0e+00 dP=0.0e+00
+version=v1_5_tuned_simd threads=128 steps=1000 rep=2 time_ms=1549 check=ok  dT=0.0e+00 dP=9.1e-14
+version=vectorized threads=128 steps=1000 rep=2 time_ms=689 check=ok  dT=0.0e+00 dP=9.1e-14
+version=v1_5_tuned_simd threads=128 steps=2000 rep=2 time_ms=3960 check=ok  dT=0.0e+00 dP=5.1e-10
+version=vectorized threads=128 steps=2000 rep=2 time_ms=1302 check=ok  dT=0.0e+00 dP=1.5e-09
+version=v1_5_tuned_simd threads=128 steps=5000 rep=2 time_ms=10105 check=ok  dT=1.3e-04 dP=1.9e-03
+version=vectorized threads=128 steps=5000 rep=2 time_ms=3047 check=ok  dT=7.4e-04 dP=8.3e-04
+version=v1_5_tuned_simd threads=128 steps=200 rep=3 time_ms=406 check=ok  dT=0.0e+00 dP=0.0e+00
+version=vectorized threads=128 steps=200 rep=3 time_ms=156 check=ok  dT=0.0e+00 dP=0.0e+00
+version=v1_5_tuned_simd threads=128 steps=500 rep=3 time_ms=793 check=ok  dT=0.0e+00 dP=0.0e+00
+version=vectorized threads=128 steps=500 rep=3 time_ms=355 check=ok  dT=0.0e+00 dP=0.0e+00
+version=v1_5_tuned_simd threads=128 steps=1000 rep=3 time_ms=1675 check=ok  dT=0.0e+00 dP=9.1e-14
+version=vectorized threads=128 steps=1000 rep=3 time_ms=690 check=ok  dT=0.0e+00 dP=9.1e-14
+version=v1_5_tuned_simd threads=128 steps=2000 rep=3 time_ms=3322 check=ok  dT=0.0e+00 dP=7.4e-10
+version=vectorized threads=128 steps=2000 rep=3 time_ms=1325 check=ok  dT=0.0e+00 dP=1.5e-09
+version=v1_5_tuned_simd threads=128 steps=5000 rep=3 time_ms=11592 check=ok  dT=7.4e-04 dP=3.8e-03
+version=vectorized threads=128 steps=5000 rep=3 time_ms=3130 check=ok  dT=7.4e-04 dP=8.3e-04
+done

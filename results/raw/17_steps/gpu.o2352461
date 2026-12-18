@@ -1,0 +1,100 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 580.196.11
+/dev/shm/steps_2352461/src.cu(107): warning #177-D: variable "trash" was declared but never referenced
+      char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/dev/shm/steps_2352461/src.cu(108): warning #177-D: variable "infp" was declared but never referenced
+      FILE *infp, *tfp, *ofp, *afp;
+            ^
+
+/dev/shm/steps_2352461/src.cu(567): error: no instance of overloaded function "atomicAdd" matches the argument list
+            argument types are: (double *, double)
+              for (int k = 0; k < 3; k++) atomicAdd(&acc[3*j+k], other[k][mine]);
+                                          ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/sm_20_atomic_functions.hpp(82): note #3326-D: function "atomicAdd(float *, float)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) float atomicAdd(float *address, float val)
+                                                  ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(224): note #3326-D: function "atomicAdd(unsigned long long *, unsigned long long)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) unsigned long long int atomicAdd(unsigned long long int *address, unsigned long long int val)
+                                                                   ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(110): note #3326-D: function "atomicAdd(unsigned int *, unsigned int)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) unsigned int atomicAdd(unsigned int *address, unsigned int val)
+                                                         ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(105): note #3326-D: function "atomicAdd(int *, int)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) int atomicAdd(int *address, int val)
+                                                ^
+
+/dev/shm/steps_2352461/src.cu(571): error: no instance of overloaded function "atomicAdd" matches the argument list
+            argument types are: (double *, double)
+          atomicAdd(&acc[3*i], ax); atomicAdd(&acc[3*i+1], ay); atomicAdd(&acc[3*i+2], az);
+          ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/sm_20_atomic_functions.hpp(82): note #3326-D: function "atomicAdd(float *, float)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) float atomicAdd(float *address, float val)
+                                                  ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(224): note #3326-D: function "atomicAdd(unsigned long long *, unsigned long long)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) unsigned long long int atomicAdd(unsigned long long int *address, unsigned long long int val)
+                                                                   ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(110): note #3326-D: function "atomicAdd(unsigned int *, unsigned int)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) unsigned int atomicAdd(unsigned int *address, unsigned int val)
+                                                         ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(105): note #3326-D: function "atomicAdd(int *, int)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) int atomicAdd(int *address, int val)
+                                                ^
+
+/dev/shm/steps_2352461/src.cu(571): error: no instance of overloaded function "atomicAdd" matches the argument list
+            argument types are: (double *, double)
+          atomicAdd(&acc[3*i], ax); atomicAdd(&acc[3*i+1], ay); atomicAdd(&acc[3*i+2], az);
+                                    ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/sm_20_atomic_functions.hpp(82): note #3326-D: function "atomicAdd(float *, float)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) float atomicAdd(float *address, float val)
+                                                  ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(224): note #3326-D: function "atomicAdd(unsigned long long *, unsigned long long)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) unsigned long long int atomicAdd(unsigned long long int *address, unsigned long long int val)
+                                                                   ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(110): note #3326-D: function "atomicAdd(unsigned int *, unsigned int)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) unsigned int atomicAdd(unsigned int *address, unsigned int val)
+                                                         ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(105): note #3326-D: function "atomicAdd(int *, int)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) int atomicAdd(int *address, int val)
+                                                ^
+
+/dev/shm/steps_2352461/src.cu(571): error: no instance of overloaded function "atomicAdd" matches the argument list
+            argument types are: (double *, double)
+          atomicAdd(&acc[3*i], ax); atomicAdd(&acc[3*i+1], ay); atomicAdd(&acc[3*i+2], az);
+                                                                ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/sm_20_atomic_functions.hpp(82): note #3326-D: function "atomicAdd(float *, float)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) float atomicAdd(float *address, float val)
+                                                  ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(224): note #3326-D: function "atomicAdd(unsigned long long *, unsigned long long)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) unsigned long long int atomicAdd(unsigned long long int *address, unsigned long long int val)
+                                                                   ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(110): note #3326-D: function "atomicAdd(unsigned int *, unsigned int)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) unsigned int atomicAdd(unsigned int *address, unsigned int val)
+                                                         ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(105): note #3326-D: function "atomicAdd(int *, int)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) int atomicAdd(int *address, int val)
+                                                ^
+
+/dev/shm/steps_2352461/src.cu(572): error: no instance of overloaded function "atomicAdd" matches the argument list
+            argument types are: (double *, double)
+          atomicAdd(&pot[i], p);
+          ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/sm_20_atomic_functions.hpp(82): note #3326-D: function "atomicAdd(float *, float)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) float atomicAdd(float *address, float val)
+                                                  ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(224): note #3326-D: function "atomicAdd(unsigned long long *, unsigned long long)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) unsigned long long int atomicAdd(unsigned long long int *address, unsigned long long int val)
+                                                                   ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(110): note #3326-D: function "atomicAdd(unsigned int *, unsigned int)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) unsigned int atomicAdd(unsigned int *address, unsigned int val)
+                                                         ^
+/eb/x86_64/software/CUDA/12.6.0/bin/../targets/x86_64-linux/include/device_atomic_functions.hpp(105): note #3326-D: function "atomicAdd(int *, int)" does not match because argument #1 does not match parameter
+  static __inline__ __attribute__((device)) int atomicAdd(int *address, int val)
+                                                ^
+
+5 errors detected in the compilation of "/dev/shm/steps_2352461/src.cu".

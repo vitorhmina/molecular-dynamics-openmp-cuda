@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH -A f202500010hpcvlabuminhog
-#SBATCH -p dev-a100-40,dev-a100-80
+#SBATCH -p dev-a100-40
 #SBATCH -t 00:08:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
