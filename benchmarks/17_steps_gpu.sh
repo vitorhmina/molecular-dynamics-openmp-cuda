@@ -27,7 +27,7 @@ cp $INPUT $WORK/inputdata.txt
 for t in $STEPS; do
   for v in $VERSIONS; do
     at_steps $ROOT/versions/$v/src/MD.cu $t > $WORK/src.cu
-    nvcc -O3 -arch=sm_80 $WORK/src.cu -o $WORK/md_${v}_$t 2> $WORK/nvcc.txt || { cat $WORK/nvcc.txt; exit 1; }
+    nvcc -O3 -arch=sm_80 -DPRINT_TIMES=1 $WORK/src.cu -o $WORK/md_${v}_$t 2> $WORK/nvcc.txt || { cat $WORK/nvcc.txt; exit 1; }
   done
 done
 cd $WORK

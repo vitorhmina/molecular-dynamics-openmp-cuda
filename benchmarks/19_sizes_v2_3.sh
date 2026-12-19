@@ -27,7 +27,7 @@ cp $INPUT $WORK/inputdata.txt
 for n in $SIZES; do
   nvcc -O3 -arch=sm_80 -DN_ATOMS=$n -DFORCE_BLOCK=128 -DTHREADS_PER_ATOM=32 \
        $ROOT/versions/v2_2_cuda_split/src/MD.cu -o $WORK/md_v2_2_$n 2> $WORK/nvcc.txt || { cat $WORK/nvcc.txt; exit 1; }
-  nvcc -O3 -arch=sm_80 -DN_ATOMS=$n -DSHARES=32 -DSHARED_SUMS=1 \
+  nvcc -O3 -arch=sm_80 -DPRINT_TIMES=1 -DN_ATOMS=$n -DSHARES=32 -DSHARED_SUMS=1 \
        $ROOT/versions/v2_3_cuda_pairs_once/src/MD.cu -o $WORK/md_v2_3_$n 2> $WORK/nvcc.txt || { cat $WORK/nvcc.txt; exit 1; }
 done
 cd $WORK

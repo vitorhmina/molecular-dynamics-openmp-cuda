@@ -13,3 +13,11 @@ __pycache__/
 
 # Personal presentation notes
 presentation_guide.pdf
+
+# Submission packages and the scripts that build them (kept out of the repository)
+submission/
+submission_final/
+make_submission*.sh
+
+# Phase 1 grade sheet (all groups)
+docs/WA1-MXX-notas-v0.pdf

@@ -84,6 +84,9 @@ void startGPU();
 void closeGPU();
 //  Milliseconds since the first call, for the times reported at the end
 double now_ms();
+#ifndef PRINT_TIMES
+#define PRINT_TIMES 0   // 1: print the time of each part of the program at the end (to stderr)
+#endif
 //  Numerical Recipes function for generation gaussian distribution
 double gaussdist();
 //  Initialize velocities according to user-supplied initial Temperature (Tinit)
@@ -104,8 +107,8 @@ int main()
     double dt, Vol, Temp, Press, Pavg, Tavg, rho;
     double VolFac, TempFac, PressFac, timefac;
     double KE, PE, mvs, gc, Z;
-    char trash[10000], prefix[1000], tfn[1000], ofn[1000], afn[1000];
-    FILE *infp, *tfp, *ofp, *afp;
+    char prefix[1000], tfn[1000], ofn[1000], afn[1000];
+    FILE *tfp, *ofp, *afp;
     
     
     printf("\n  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n");
@@ -381,9 +384,11 @@ int main()
     fclose(ofp);
     fclose(afp);
     
-    // To stderr, so the program's normal output does not change
-    fprintf(stderr, "setup_ms=%.3f startup_ms=%.3f first_ms=%.3f steps_ms=%.3f close_ms=%.3f main_ms=%.3f\n",
-            tSetup, tStartup - tSetup, tFirst - tStartup, tSteps - tFirst, tClose - tSteps, now_ms());
+    // Times of each part, for the benchmark scripts (compile with -DPRINT_TIMES=1). To stderr, so
+    // the program's normal output does not change.
+    if (PRINT_TIMES)
+        fprintf(stderr, "setup_ms=%.3f startup_ms=%.3f first_ms=%.3f steps_ms=%.3f close_ms=%.3f main_ms=%.3f\n",
+                tSetup, tStartup - tSetup, tFirst - tStartup, tSteps - tFirst, tClose - tSteps, now_ms());
     
     return 0;
 }

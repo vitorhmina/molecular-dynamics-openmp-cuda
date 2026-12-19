@@ -1,0 +1,53 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 580.196.11
+v2_0_cuda: nvcc -O3
+v2_1_cuda_resident: nvcc -O3
+v2_2_cuda_split: nvcc -O3
+v2_3_cuda_pairs_once: nvcc -O3 -arch=sm_80
+version=v2_0_cuda rep=1 time_ms=945 check=ok digits T=11/11 P=14/17 KE=11/12 PE=13/13 TE=12/13 relerr=1.2e-12
+version=v2_1_cuda_resident rep=1 time_ms=800 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_2_cuda_split rep=1 time_ms=514 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_3_cuda_pairs_once rep=1 time_ms=496 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_0_cuda rep=2 time_ms=740 check=ok digits T=11/11 P=14/17 KE=11/12 PE=13/13 TE=12/13 relerr=1.2e-12
+version=v2_1_cuda_resident rep=2 time_ms=704 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_2_cuda_split rep=2 time_ms=519 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_3_cuda_pairs_once rep=2 time_ms=491 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_0_cuda rep=3 time_ms=733 check=ok digits T=11/11 P=14/17 KE=11/12 PE=13/13 TE=12/13 relerr=1.2e-12
+version=v2_1_cuda_resident rep=3 time_ms=802 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_2_cuda_split rep=3 time_ms=569 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_3_cuda_pairs_once rep=3 time_ms=506 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_0_cuda rep=4 time_ms=725 check=ok digits T=11/11 P=14/17 KE=11/12 PE=13/13 TE=12/13 relerr=1.2e-12
+version=v2_1_cuda_resident rep=4 time_ms=721 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_2_cuda_split rep=4 time_ms=516 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_3_cuda_pairs_once rep=4 time_ms=512 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_0_cuda rep=5 time_ms=722 check=ok digits T=11/11 P=14/17 KE=11/12 PE=13/13 TE=12/13 relerr=1.2e-12
+version=v2_1_cuda_resident rep=5 time_ms=716 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_2_cuda_split rep=5 time_ms=519 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_3_cuda_pairs_once rep=5 time_ms=503 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_0_cuda rep=6 time_ms=763 check=ok digits T=11/11 P=14/17 KE=11/12 PE=13/13 TE=12/13 relerr=1.2e-12
+version=v2_1_cuda_resident rep=6 time_ms=773 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_2_cuda_split rep=6 time_ms=505 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_3_cuda_pairs_once rep=6 time_ms=511 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_0_cuda rep=7 time_ms=737 check=ok digits T=11/11 P=14/17 KE=11/12 PE=13/13 TE=12/13 relerr=1.2e-12
+version=v2_1_cuda_resident rep=7 time_ms=725 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_2_cuda_split rep=7 time_ms=524 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_3_cuda_pairs_once rep=7 time_ms=486 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_0_cuda rep=8 time_ms=725 check=ok digits T=11/11 P=14/17 KE=11/12 PE=13/13 TE=12/13 relerr=1.2e-12
+version=v2_1_cuda_resident rep=8 time_ms=728 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_2_cuda_split rep=8 time_ms=514 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_3_cuda_pairs_once rep=8 time_ms=488 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_0_cuda rep=9 time_ms=732 check=ok digits T=11/11 P=14/17 KE=11/12 PE=13/13 TE=12/13 relerr=1.2e-12
+version=v2_1_cuda_resident rep=9 time_ms=718 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_2_cuda_split rep=9 time_ms=523 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_3_cuda_pairs_once rep=9 time_ms=511 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_0_cuda rep=10 time_ms=740 check=ok digits T=11/11 P=14/17 KE=11/12 PE=13/13 TE=12/13 relerr=1.2e-12
+version=v2_1_cuda_resident rep=10 time_ms=728 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_2_cuda_split rep=10 time_ms=531 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+version=v2_3_cuda_pairs_once rep=10 time_ms=542 check=ok digits T=11/11 P=14/17 KE=12/12 PE=13/13 TE=12/13 relerr=2.3e-13
+reference last step:
+  1.0000e-12          153.39884091    157203191.80025804        8096.63469410       -51311.54755276       -43214.91285866 
+last step of the last run:
+  1.0000e-12          153.39884091    157203191.80025536        8096.63469410       -51311.54755276       -43214.91285865 
+done

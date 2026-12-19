@@ -32,7 +32,7 @@ for n in $SIZES; do
   nvcc -O3 -DN_ATOMS=$n $ROOT/versions/v2_2_cuda_split/src/MD.cu -o $WORK/md_default_$n 2> $WORK/nvcc.txt || { cat $WORK/nvcc.txt; exit 1; }
   nvcc -O3 -arch=sm_80 -DN_ATOMS=$n $ROOT/versions/v2_2_cuda_split/src/MD.cu -o $WORK/md_sm_80_$n 2> $WORK/nvcc.txt || { cat $WORK/nvcc.txt; exit 1; }
   for s in $SHAPES; do
-    nvcc -O3 -arch=sm_80 -DN_ATOMS=$n -DSHARES=${s%:*} -DSHARED_SUMS=${s#*:} \
+    nvcc -O3 -arch=sm_80 -DPRINT_TIMES=1 -DN_ATOMS=$n -DSHARES=${s%:*} -DSHARED_SUMS=${s#*:} \
          $ROOT/versions/v2_3_cuda_pairs_once/src/MD.cu -o $WORK/md_${s/:/_}_$n 2> $WORK/nvcc.txt || { cat $WORK/nvcc.txt; exit 1; }
   done
 done

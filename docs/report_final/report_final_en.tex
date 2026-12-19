@@ -1,0 +1,621 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}   % [H]: a figure or table stays exactly where it is written
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+
+\graphicspath{{../figures/en/}}   % made by plotting/make_figures.py and make_figures_phase2.py
+
+\raggedbottom   % spare space at the bottom of a column, not between paragraphs
+\begin{document}
+
+\title{Speeding Up a Lennard-Jones Molecular Dynamics Simulation with OpenMP and CUDA on Deucalion}
+
+\author{
+  \IEEEauthorblockN{Bruna Pa\c{c}o (AE9976)}
+  \IEEEauthorblockA{\textit{Universidade do Minho}\\
+  Braga, Portugal\\
+  ae9976@alunos.uminho.pt}
+  \and
+  \IEEEauthorblockN{V\'{\i}tor Mina (PG64044)}
+  \IEEEauthorblockA{\textit{Universidade do Minho}\\
+  Braga, Portugal\\
+  pg64044@alunos.uminho.pt}
+}
+
+\maketitle
+
+\begin{abstract}
+We sped up a molecular dynamics simulation of 5000 argon atoms on Deucalion. In phase 1,
+with OpenMP on a 48-core A64FX node, the final version splits the pairs of atoms among the
+threads and each thread computes 8 pairs per instruction: 0.51\,s against 326\,s for the
+original ($638\times$). In phase 2, with CUDA on an A100 GPU, the final version runs the whole
+step on the GPU and computes each pair once: the 200 steps take 30\,ms, but starting and
+closing the GPU leave the program at 0.63\,s, more than on the CPU. The GPU computes $5\times$
+more pairs per second than the best CPU and pays off in larger or longer simulations: with
+40\,000 atoms it is $3.1\times$ faster. Models made before the measurements predicted where
+the GPU takes the lead.
+\end{abstract}
+
+\begin{IEEEkeywords}
+OpenMP, CUDA, molecular dynamics, scalability, A64FX, A100
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Case Study and Methodology}\label{sec:case}
+%=====================================================================
+The program~\cite{md} simulates $N=5000$ argon atoms in a closed box (100\,K) for 200
+time steps of 5\,fs. Every two atoms push each other away when very close and
+attract weakly further apart (Lennard-Jones). No pair is ignored, however far apart, so
+every step goes over all 12.5 million pairs: twice the atoms means four times the work.
+Each step moves the atoms, recomputes the forces for the new positions
+(\texttt{computeAccelerations}) and updates the velocities; atoms bounce off the walls,
+which gives the pressure.
+
+Positions, velocities and accelerations (120\,KB each) fit in the cache, and each pair
+needs about 30 operations and one division, so the program is limited by
+\emph{computation}, not memory.
+
+In phase 1 we used one A64FX node (48 cores in 4 groups of 12, 2\,GHz, 512-bit vectors) and
+GCC 15.2.0. In phase 2 we used an NVIDIA A100 40\,GB GPU (108 multiprocessors, up to 2048
+threads each) with CUDA 12.6, always of the same type, and, for comparison, an x86 node with
+two AMD EPYC 7742 (128 cores). We always timed the whole program; unless stated otherwise,
+each value is the median of 5 runs.
+
+%=====================================================================
+\section{Phase 1: OpenMP on the A64FX}\label{sec:phase1}
+%=====================================================================
+\subsection{Hot Spots and Dependencies}
+We started by measuring where the original spends its time. \texttt{perf} shows two
+functions with 99.95\% of it: \texttt{Potential} (66.5\%) and
+\texttt{computeAccelerations} (33.4\%), both loops over all pairs. \texttt{Potential}
+takes twice as long because it visits each pair twice and calls the slow \texttt{pow} and
+\texttt{sqrt}: 258 cycles per pair, at only 0.33 instructions per cycle
+(Fig.~\ref{fig:perf}). Each step needs the positions of the previous one, so the threads must share the pairs
+within each step. \texttt{Potential} reads the same positions as the force loop, so one pass
+can compute both.
+
+\subsection{Alternatives for Parallelism}
+The work worth splitting is in the loops over pairs (the rest is 0.05\%), at two levels:
+\emph{among threads}, each taking a share of the atoms, and \emph{within a thread}, with
+vector (SIMD) instructions computing several pairs at once (8 on the A64FX).
+In \texttt{Potential}, each pair only adds to the energy: a reduction makes it safe. In the
+force loop, splitting the original loop among threads causes a problem: each pair's
+force is added to \emph{both} atoms (Newton's third law), so two threads can update the same atom at once and lose an addition (a data race). We tested three ways
+to avoid it: \textbf{V1}, each thread adds its forces to a private copy of the
+accelerations, and the copies are added once per step; \textbf{V2}, one shared table
+with \texttt{atomic} additions, so threads that reach the same atom wait; \textbf{V3}, no third
+law: each thread computes the full force on its own atoms, so nothing is shared, but
+every pair is computed twice. We implemented the
+three and compared them on the optimized computation of Section~\ref{sec:opt}
+(Table~\ref{tab:variants}), so that a slow computation would not hide the cost of each one.
+
+\begin{table}[!h]
+\caption{Force-loop alternatives: time (s) by number of threads, and gain from 12 to 48 (ideal $4\times$).}
+\label{tab:variants}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & 12 threads & 24 threads & 48 threads & 12$\to$48 \\
+\midrule
+V1 private copies & 1.60 & 0.85 & \textbf{0.51} & $3.13\times$ \\
+V2 atomic & 18.03 & 10.21 & 5.94 & $3.03\times$ \\
+V3 no third law & 1.93 & 0.99 & 0.53 & $3.61\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To choose, we measured the time of each variant and how much it gains from 12 to 48 threads:
+with four times the threads, the ideal is $4\times$. V1 is the fastest at every thread
+count, with V3 very close: 0.51 and 0.53\,s at 48. V3 computes twice the pairs but takes only
+21\% longer with one thread: its loop never writes to the partner atoms and, unlike V1's,
+reads each coordinate from its own array. It also gains more ($3.61\times$ against
+$3.13\times$), as it has no copies to add. V2 is over 11 times slower than V1: protecting
+every addition forces the pairs to be computed one at a time. We chose V1.
+
+\subsection{Implementation and Optimization}\label{sec:opt}
+We started with V1.0: V1 with \texttt{Potential} also split among the threads, 7.2\,s ($46\times$).
+V1.1 visits each pair of \texttt{Potential} once, without \texttt{pow} or \texttt{sqrt}
+(3.1\,s); V1.2 does the same to the force loop, leaving multiplications and one division
+(2.1\,s); V1.3 computes the energy in the force loop (1.9\,s).
+
+Next, the work had to be shared evenly (V1.4): the first atom has 4999 partners and the last
+only one, so with \texttt{static} one thread had almost twice the average pairs (3.50\,s).
+Of the schedules tested (Annex~\ref{ann:tuning}), \texttt{dynamic,16}, which mixes heavy and
+light atoms, was the best (1.83\,s); pinning the threads to cores, spread over the 4 groups,
+gave 1.81\,s and stable times.
+
+V1.4 still took 1.80\,s, at 39 instructions per pair (Fig.~\ref{fig:perf}), and the compiled force loop
+had no vector instructions; compiling for the A64FX (\texttt{-mcpu=a64fx}) changed
+nothing. The compiler could not vectorize it because all the pairs of atom $i$ added their
+force to the same place in the table. In V1.5 atom $i$'s total is kept apart and added once
+per row, and, with \texttt{omp simd}, each thread computes several partners at once: they are
+different atoms, so their forces never collide (1.16\,s). But GCC used 128-bit vectors, with 2 pairs;
+\texttt{-msve-vector-bits=512} raises them to 8 (0.71\,s). The division, one per pair, was
+now the slowest operation; a faster one (\texttt{-mlow-precision-div}) that keeps the
+original's digits gives 0.51\,s (Fig.~\ref{fig:versions}). With one
+thread, going from 1 to 8 pairs per instruction makes V1.5 $2.1\times$ faster, and the fast
+division brings it to $3.3\times$ (Annex~\ref{ann:vector}).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\columnwidth]{fig_v2_versions.pdf}
+\caption{Speedup over the original (326\,s), 48 threads, median of 5 (dots).}
+\label{fig:versions}
+\end{figure}
+
+\subsection{Performance Analysis}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_v2_perf.pdf}
+\caption{\texttt{perf stat} per pair and \texttt{perf record} with 48 threads.}
+\label{fig:perf}
+\end{figure}
+
+Fig.~\ref{fig:perf} shows the instructions and cycles per pair (\texttt{perf stat}). V1.4
+removed the slow and repeated operations, and V1.5 handles 8 pairs per instruction, though
+each vector instruction takes more cycles. At 48 threads (\texttt{perf record}), V1.5 spends 6.8\% of its time waiting for the lock
+that adds the copies, and 11.8\% at the end of the loop.
+
+We also measured strong scaling (Fig.~\ref{fig:scaling}, Annex~\ref{ann:scaling}): V1.5 is always
+faster, but the gap to V1.4 shrinks from $4.5\times$ with one thread to $3.5\times$ with 48, and
+efficiency at 48 drops from 94\% (V1.4) to 74\% (V1.5).
+
+To explain this drop, we modelled the time of V1.5 with $p$ threads, in seconds, as
+$T(p) = 18.03/p + 0.090 + 0.0007\,p$,
+where the first term is the work the threads share and the rest is time that sharing does
+not reduce. Fitted only to 1--24 threads, it predicts 0.50\,s with 48; we measured 0.51\,s
+(2.3\% error). Of the 0.50\,s, 0.38\,s are shared work and 0.12\,s are not: that quarter, mostly
+the waiting in Fig.~\ref{fig:perf}, keeps the speedup at $35\times$.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\columnwidth]{fig_v2_scaling.pdf}
+\caption{Strong scaling over 1 thread (median of 3; dashed: ideal).}
+\label{fig:scaling}
+\end{figure}
+
+Beyond 48 threads the model no longer applies: threads share cores and a paused one delays
+the whole step (1.00\,s with 96), so we use 48. A 128-core x86 node reaches 0.32\,s.
+
+To validate, we compared 241 runs with the original: the averages are identical in all of
+them. In the last step, checked in 129, only the pressure (14 of 17 digits) and the
+energies' last digit differ, because the threads add in a different order.
+
+%=====================================================================
+\section{Phase 2: CUDA on the GPU}
+%=====================================================================
+We started from the computation of V1.5: no \texttt{pow} or \texttt{sqrt}, one division per
+pair and the energy computed with the forces. The A100 can hold 221\,184 active threads at
+once, but each is much slower than a CPU core: it only pays off with work for tens of
+thousands of threads.
+
+\subsection{First Versions (V2.0 and V2.1)}
+In V2.0, only the forces and the energy move to the GPU, with one thread per atom. To avoid
+the data race of Section~\ref{sec:phase1} without private copies or atomic additions, each
+thread computes the full force on its own atom, as V3 does: every pair is computed twice, but
+no thread writes to another thread's atom. Every step, the positions go to the GPU and the
+accelerations come back: 0.85\,s, slower than V1.5. In V2.1 the whole step runs on the GPU and
+the atoms stay there; each step only the sums for the output come back (960 bytes instead of
+280\,KB). It gained little (0.83\,s; the steps fall from 269 to 249\,ms): according to
+\texttt{nsys}, V2.0's copies took only 13\,ms.
+
+\subsection{More Threads per Atom (V2.2)}
+\texttt{ncu} showed the cause (Table~\ref{tab:ncu}): with one thread per atom there are only
+5000 threads, 2\% of what the GPU can hold. Each scheduler has on average 1 active warp (of 16
+possible), almost always waiting: it issues one instruction every 8.4 cycles and computation
+uses 10\% of the capacity. Changing the block size changed nothing (252 to 274\,ms;
+Annex~\ref{ann:gpu}). In V2.2, the partners of each atom are split among 2 to 32 threads, which
+add up their results at the end: the steps fall from 254 to 38\,ms (Fig.~\ref{fig:threads}). With
+32 threads per atom there are 6.6 active warps per scheduler and computation uses 74\% of the
+capacity; the main wait is now for busy math units. We chose 32 threads per atom. The GPU's
+memory is almost unused (0.04\%), as expected from Section~\ref{sec:case}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_threads.pdf}
+\caption{V2.2: time of the steps by number of threads per atom (blocks of 128 threads).}
+\label{fig:threads}
+\end{figure}
+
+\begin{table}[H]
+\caption{\texttt{ncu}, one force computation of V2.2: active warps and instructions per cycle, per scheduler; GPU computation and memory (DRAM), in \% of capacity.}
+\label{tab:ncu}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rrrrrr}
+\toprule
+Atoms & Threads/atom & Active warps & Instr./cycle & Compute & DRAM \\
+\midrule
+5000 & 1 & 1.00 & 0.12 & 10.0 & 0.01 \\
+5000 & 8 & 2.90 & 0.30 & 64.1 & 0.03 \\
+5000 & 32 & 6.64 & 0.38 & 73.6 & 0.04 \\
+40\,000 & 32 & 8.65 & 0.39 & 86.8 & 0.01 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Each Pair Once (V2.3)}
+V2.2 computes every pair twice. In V2.3, as in V1.5, each pair is computed once and its force
+is added to both atoms, which brings the data race back: two computations can add to the same
+atom at the same time. We split the atoms into groups of 32, and every two groups meet only once
+(Fig.~\ref{fig:groups}). Each group meets the groups after it, up to half of the list, so all
+groups have almost the same work; only inside each group are the pairs computed twice, under 1\%
+of the total. In a meeting, the 32 atoms of one group go through the 32 of the other in an order
+in which no atom is updated by two computations at the same time, so the forces are added without
+collisions in a fast memory of the block (shared memory). Only at the end of the meeting do they
+go to the accelerations, with one atomic addition per atom: 32 times fewer than one per pair.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_groups.pdf}
+\caption{Meetings between groups of 32 atoms, with 8 groups. Row: the group whose atoms compute; column: the partner group.}
+\label{fig:groups}
+\end{figure}
+
+Before measuring, we predicted 0.6 of V2.2's time: half the pairs, each with about 20\% more
+work, as it updates two atoms. We measured 0.62 with 40\,000 atoms (1.14\,s against 1.85) and
+0.79 with 5000 (30 against 38\,ms; Fig.~\ref{fig:pairs}). With one atomic addition per pair, as in
+V2 of phase 1, it is 4 to 7 times slower than V2.2, worse than we predicted: atomic additions
+are slower than we assumed. V2.3 is the final version of phase 2.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_pairs.pdf}
+\caption{Time of the steps of each way of computing the pairs, divided by V2.2's in the same job.}
+\label{fig:pairs}
+\end{figure}
+
+\texttt{ncu} shows where the gain comes from (Table~\ref{tab:ncu23}). Per pair, V2.3 executes 23\%
+fewer instructions than V2.2 (66 against 86 with 40\,000 atoms), not the 40\% we predicted:
+updating both atoms costs more than we estimated. But each thread uses fewer registers (45 against
+58), so more warps fit at once and the GPU issues more instructions per cycle (0.49 against 0.39).
+Together, $0.77 \times 0.39/0.49 = 0.61$, the measured time. With 5000 atoms this gives 0.65 (we
+measured 0.66), and the gain is smaller because V2.3 uses only 65\% of the compute capacity.
+
+\begin{table}[H]
+\caption{\texttt{ncu}, one force computation, V2.2 (32 threads per atom) and V2.3 in the same job: instructions per pair (each pair counted once), instructions per cycle and active warps per scheduler, computation in \% of capacity.}
+\label{tab:ncu23}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Version & Atoms & Instr./pair & Instr./cycle & Active warps & Compute \\
+\midrule
+V2.2 & 5000 & 87.0 & 0.38 & 6.19 & 77.3 \\
+V2.3 & 5000 & 67.2 & 0.45 & 6.72 & 64.9 \\
+V2.2 & 40\,000 & 86.1 & 0.39 & 7.73 & 86.6 \\
+V2.3 & 40\,000 & 66.2 & 0.49 & 9.51 & 85.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Performance Evaluation}
+%=====================================================================
+Each size and number of steps was checked against V1.5 under the same conditions, which with
+5000 atoms and 200 steps gives the averages of the original. In all 555 GPU runs of 200 steps,
+the line of averages is equal in every printed digit. In the last step, checked in 40 runs of V2.0 to V2.3, only the pressure (14 of 17 digits) and the energies' last digit differ, as in phase 1.
+
+\subsection{Number of Atoms}
+We ran the final versions from 2000 to 40\,000 atoms (Fig.~\ref{fig:sizes},
+Annex~\ref{ann:sizes}). Before measuring, we predicted the time of each version from the
+5000-atom measurements only: computing the pairs grows with the square of the atoms and the rest
+of the CPU time with the atoms; the GPU also has a fixed part, starting and closing, that does
+not depend on them.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_sizes.pdf}
+\caption{Whole program by number of atoms. Lines: predictions made from the 5000-atom measurements only; the GPU band covers the fixed part measured on two nodes, and its steps are V2.2's times 0.6.}
+\label{fig:sizes}
+\end{figure}
+
+The CPUs follow the model, except V1.5 on ARM with exactly 10\,000 atoms (+43\%): with arrays
+64 places longer it falls from 2.54 to 1.72\,s, so it depends on where the arrays sit in memory.
+On the GPU, with 40\,000 atoms, V2.2's steps are 24\% faster than the square of the atoms
+predicts: the GPU is busier (8.7 active warps and 87\% computation, against 6.6 and 74\% with
+5000; Table~\ref{tab:ncu}). On this node, starting the GPU took 0.41\,s instead of the 0.31\,s or
+so of the other measurements, so V2.3 is above the prediction with few atoms.
+
+The fastest CPU code is V3 on x86 (0.15\,s with 5000 atoms). The GPU overtakes it between
+14\,000 and 20\,000 atoms; for V2.2 we had predicted between 12\,500 and 16\,200. With 40\,000
+atoms, V2.3 takes 1.94\,s, against 6.10\,s for V3 on x86 and 25.9\,s for V1.5 on the A64FX.
+
+\subsection{Number of Steps}
+The GPU's fixed part does not depend on the steps, so it weighs less in a longer simulation
+(Fig.~\ref{fig:steps}, Annex~\ref{ann:steps}). We modelled the time as a fixed part plus a time
+per step, both measured with 200 steps, and assumed no fixed part on the CPU. We predicted that
+V2.2 would overtake V3 on x86 at 1019 steps; it did at about 1400, and V2.3 at about 1200. The
+difference comes from the fixed parts: the CPU's is in fact about 0.03\,s, and the GPU's was
+0.06\,s larger in this job. With 5000 steps, V2.3 takes 1.40\,s and V3 on x86 3.05\,s.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_steps.pdf}
+\caption{Whole program by number of steps, 5000 atoms. Lines: predictions made from the 200-step measurements.}
+\label{fig:steps}
+\end{figure}
+
+Up to 2000 steps, the averages of all versions match V1.5's in at least 8 digits. With 5000
+steps they no longer do: rounding differences grow with every step, and the versions that add
+in an order that changes from run to run (V1.5, V2.3) differ by up to 1.4\% in the pressure;
+those that compute every pair twice (V3, V2.2) always repeat the same value. With so many
+steps, comparing the averages no longer shows whether a version is right.
+
+\subsection{Where the GPU Time Goes}
+With 5000 atoms the steps are only 5\% of V2.3's program (35\,ms of 0.76\,s; Fig.~\ref{fig:parts}).
+The rest is starting (0.41\,s, mostly the first memory request to the GPU, 184\,ms in
+\texttt{nsys}), closing (0.16\,s, releasing the GPU) and the start and end of the process,
+outside the program. With 40\,000 atoms the steps are 59\% of the time. On the CPU the fixed
+part is about 0.03\,s: with 5000 atoms and 200 steps, the GPU cannot win.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_parts.pdf}
+\caption{Parts of V2.3's time by number of atoms (median run).}
+\label{fig:parts}
+\end{figure}
+
+\subsection{Scalability on the x86 CPU}
+To compare with the best CPU, we measured the strong scaling of V3 on x86 (Fig.~\ref{fig:cpu},
+Annex~\ref{ann:x86}). With 5000 atoms, 128 threads give $60\times$ (47\% efficiency). With the
+model of phase 1, 9.14/$p$ plus a part that does not shrink, that part is about 0.08\,s with 128
+threads, half the time. With 20\,000 atoms each thread has 16 times more pairs and the same part
+weighs less: from 8 to 128 threads it gains $12\times$ out of 16 (75\%). Keeping the pairs per
+thread constant (2500 atoms with 2 threads up to 20\,000 with 128), the time goes from 1.19 to
+1.54\,s (77\%).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_cpu.pdf}
+\caption{Strong scaling of V3 on x86 (median of 3; dashed: ideal from the first point).}
+\label{fig:cpu}
+\end{figure}
+
+%=====================================================================
+\section{Overall Comparison}
+%=====================================================================
+Table~\ref{tab:all} puts together the final versions of both phases and the best CPU. Per pair,
+the GPU is the fastest: with 40\,000 atoms, V2.3 computes 140 billion pairs per second,
+$5.3\times$ V3 on x86 and $23\times$ V1.5 on the A64FX. For the simulation, 1\,ps of 40\,000 argon
+atoms takes 1.94\,s on the GPU and 25.9\,s on the A64FX. But for the case required, 5000 atoms
+and 200 steps, the CPU is faster, because the GPU's fixed part is larger than the whole CPU time. On an 80\,GB A100 the steps are only 2 to 4\% faster, so these conclusions hold for both types.
+
+\begin{table}[H]
+\caption{Final versions: whole program (s) and billions of pairs per second in the steps with 40\,000 atoms (on the CPUs, over the whole program); 200 steps. On the GPU, each column of V2.2 and V2.3 comes from a single job.}
+\label{tab:all}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrr}
+\toprule
+Version & Machine & 5000 at. & 40\,000 at. & Pairs/s \\
+\midrule
+Original & A64FX, 1 thread & 326 & -- & -- \\
+V1.5 & A64FX, 48 threads & 0.51 & 25.9 & 6.2 \\
+V1.5 & x86, 128 threads & 0.33 & 8.58 & 18.7 \\
+V3 & x86, 128 threads & \textbf{0.15} & 6.10 & 26.4 \\
+V2.0 & A100 & 0.85 & -- & -- \\
+V2.1 & A100 & 0.83 & -- & -- \\
+V2.2 & A100 & 0.68 & 2.79 & 86.8 \\
+V2.3 & A100 & 0.63 & \textbf{1.94} & \textbf{140} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Conclusions}
+%=====================================================================
+In phase 1, the final version is $638\times$ faster than the original: fewer instructions per
+pair ($86\to39$), 48 cores ($45\times$) and 8 pairs per instruction ($3.5\times$ more). In phase 2,
+the GPU only became busy with 32 threads per atom ($6.7\times$), and computing each pair once,
+with sums in shared memory, gave another $1.6\times$ with 40\,000 atoms. The GPU has a fixed part
+of about 0.6\,s, so it only pays off from about 15\,000 atoms or 1200 steps; below that, the CPU
+is faster.
+
+\begin{thebibliography}{1}
+\bibitem{md} J. J. Foley IV \emph{et al.}, ``MolecularDynamics: simple molecular
+dynamics,'' \url{https://github.com/FoleyLab/MolecularDynamics}.
+\end{thebibliography}
+
+%=====================================================================
+% Annexes (outside the 6-page limit)
+%=====================================================================
+\clearpage
+\appendices
+
+\section{Scheduling, Binding and Wait Policy}\label{ann:tuning}
+On V1.3 with 48 threads, we changed one setting at a time, 3 runs each; the others
+stayed at \texttt{static,1}, no binding and the default wait policy.
+
+\begin{table}[h]
+\caption{Mean time (s) and range per setting.}
+\label{tab:tuning}
+\centering\small
+\begin{tabular}{llrr}
+\toprule
+Setting & Value & Mean & Range \\
+\midrule
+Schedule & \texttt{static,1} & 1.929 & 1.872--1.965 \\
+ & \texttt{static} & 3.498 & 3.468--3.551 \\
+ & \texttt{static,4} & 1.912 & 1.887--1.935 \\
+ & \texttt{dynamic,4} & 1.841 & 1.820--1.872 \\
+ & \texttt{dynamic,16} & \textbf{1.832} & 1.819--1.842 \\
+ & \texttt{guided} & 3.424 & 3.415--3.438 \\
+\midrule
+Binding & none & 1.888 & 1.872--1.907 \\
+(\texttt{cores}) & \texttt{close} & 1.832 & 1.813--1.843 \\
+ & \texttt{spread} & \textbf{1.808} & 1.805--1.812 \\
+\midrule
+Wait policy & default & 1.911 & 1.863--1.936 \\
+ & \texttt{passive} & 2.149 & 2.112--2.194 \\
+ & \texttt{active} & \textbf{1.836} & 1.801--1.876 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Strong Scaling on the A64FX}\label{ann:scaling}
+Median of 3 runs with $p$ threads: time $T_p$ (s) and efficiency $E$ = speedup / $p$
+(\%). With 64 and 96 threads there are more threads than cores. The model was fitted to 1--24 threads, so 32 and 48 are predictions.
+
+\begin{table}[h]
+\caption{Time and efficiency per thread count.}
+\label{tab:scaling}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrr}
+\toprule
+ & \multicolumn{2}{c}{V1.4} & \multicolumn{3}{c}{V1.5 (final)} \\
+$p$ & $T_p$ & $E$ & $T_p$ & $E$ & Model \\
+\midrule
+1 & 80.830 & 100.0 & 18.056 & 100.0 & 18.121 \\
+2 & 40.114 & 100.8 & 9.124 & 98.9 & 9.106 \\
+4 & 20.027 & 100.9 & 4.613 & 97.9 & 4.600 \\
+8 & 10.050 & 100.5 & 2.351 & 96.0 & 2.349 \\
+12 & 6.739 & 100.0 & 1.599 & 94.1 & 1.601 \\
+16 & 5.071 & 99.6 & 1.226 & 92.0 & 1.228 \\
+24 & 3.424 & 98.4 & 0.858 & 87.7 & 0.858 \\
+32 & 2.603 & 97.0 & 0.680 & 83.0 & 0.676 \\
+48 & 1.796 & 93.8 & 0.511 & 73.6 & 0.499 \\
+64 & 2.389 & 52.9 & 0.795 & 35.5 & -- \\
+96 & 2.483 & 33.9 & 1.004 & 18.7 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{What Vectorization Is Worth}\label{ann:vector}
+One thread, one run per row; instructions and cycles per pair from \texttt{perf stat}. From 1
+to 8 pairs per instruction, the instructions fall $4.5\times$ but the cycles only
+$2.1\times$: each vector instruction takes longer. The fast division uses slightly more
+instructions but far fewer cycles.
+
+\begin{table}[h]
+\caption{Effect of the number of pairs per instruction, 1 thread.}
+\label{tab:vector}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & Pairs/instr. & Time (s) & Instr. & Cycles \\
+\midrule
+V1.4 & 1 & 81.3 & 39.3 & 63.6 \\
+V1.5, no vectors & 1 & 60.9 & 31.3 & 48.7 \\
+V1.5, 128 bits & 2 & 49.2 & 17.2 & 39.2 \\
+V1.5, 512 bits & 8 & 29.1 & 7.0 & 23.1 \\
++ fast division (final) & 8 & 18.6 & 7.7 & 14.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Shape of the GPU Computation}\label{ann:gpu}
+Time of the steps (ms), 5000 atoms, median of 5; V2.0 and V2.1 in one job, V2.2 in another.
+V2.0 and V2.1 use one thread per atom, in blocks of 128.
+
+\begin{table}[h]
+\caption{Time of the steps by version, threads per block and threads per atom.}
+\label{tab:gpu}
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Version & Threads/block & Threads/atom & Steps (ms) \\
+\midrule
+V2.0 & 128 & 1 & 268.7 \\
+V2.1 & 128 & 1 & 248.9 \\
+V2.2 & 32 & 1 & 252.1 \\
+ & 64 & 1 & 253.2 \\
+ & 128 & 1 & 253.8 \\
+ & 256 & 1 & 273.6 \\
+ & 128 & 2 & 148.4 \\
+ & 128 & 4 & 79.2 \\
+ & 128 & 8 & 44.7 \\
+ & 128 & 16 & 39.7 \\
+ & 128 & 32 & \textbf{38.1} \\
+ & 256 & 8 & 48.0 \\
+ & 256 & 16 & 43.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Time by Number of Atoms}\label{ann:sizes}
+Whole program (s), median of 5 (3 for V3 with 28\,000 and 40\,000). V2.2 and V2.3 ran in the
+same job; the CPUs with 128 (x86) and 48 (A64FX) threads.
+
+\begin{table}[h]
+\caption{Time of the whole program by number of atoms.}
+\label{tab:sizes}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrr}
+\toprule
+Atoms & V1.5 A64FX & V1.5 x86 & V3 x86 & V2.2 & V2.3 \\
+\midrule
+2000 & 0.167 & 0.111 & \textbf{0.057} & 0.891 & 0.721 \\
+3500 & 0.295 & 0.212 & \textbf{0.097} & 0.836 & 0.830 \\
+5000 & 0.509 & 0.326 & \textbf{0.153} & 0.902 & 0.761 \\
+7000 & 0.917 & 0.501 & \textbf{0.251} & 0.902 & 0.798 \\
+10\,000 & 2.536 & 0.849 & \textbf{0.454} & 0.938 & 0.927 \\
+14\,000 & 3.240 & 1.421 & \textbf{0.817} & 1.108 & 0.996 \\
+20\,000 & 6.774 & 2.520 & 1.570 & 1.278 & \textbf{1.169} \\
+28\,000 & 13.263 & 4.444 & 3.032 & 1.707 & \textbf{1.455} \\
+40\,000 & 25.894 & 8.577 & 6.102 & 2.794 & \textbf{1.936} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Time by Number of Steps}\label{ann:steps}
+Whole program (s), 5000 atoms, median of 5 on the GPU and of 3 on the CPUs.
+
+\begin{table}[h]
+\caption{Time of the whole program by number of steps.}
+\label{tab:steps}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrr}
+\toprule
+Steps & V1.5 A64FX & V1.5 x86 & V3 x86 & V2.2 & V2.3 \\
+\midrule
+200 & 0.509 & 0.334 & \textbf{0.155} & 0.682 & 0.634 \\
+500 & 1.220 & 0.791 & \textbf{0.354} & 0.735 & 0.667 \\
+1000 & 2.744 & 1.549 & \textbf{0.689} & 0.870 & 0.770 \\
+2000 & 4.781 & 3.960 & 1.302 & 1.048 & \textbf{0.925} \\
+5000 & 12.375 & 10.644 & 3.047 & 1.621 & \textbf{1.400} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Scalability on x86}\label{ann:x86}
+V3, median of 3: time $T_p$ (s) and efficiency $E$ (\%), relative to 1 thread with 5000 atoms
+and to 8 threads with 20\,000.
+
+\begin{table}[h]
+\caption{Time and efficiency of V3 on x86 by number of threads.}
+\label{tab:x86}
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule
+ & \multicolumn{2}{c}{5000 atoms} & \multicolumn{2}{c}{20\,000 atoms} \\
+$p$ & $T_p$ & $E$ & $T_p$ & $E$ \\
+\midrule
+1 & 9.136 & 100.0 & -- & -- \\
+2 & 4.603 & 99.2 & -- & -- \\
+4 & 2.333 & 97.9 & -- & -- \\
+8 & 1.184 & 96.5 & 18.488 & 100.0 \\
+16 & 0.617 & 92.5 & 9.247 & 100.0 \\
+32 & 0.351 & 81.3 & 4.737 & 97.6 \\
+64 & 0.209 & 68.3 & 2.463 & 93.8 \\
+128 & 0.151 & 47.3 & 1.541 & 75.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

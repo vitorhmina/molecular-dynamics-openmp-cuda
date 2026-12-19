@@ -1,0 +1,626 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}  % decimal comma in math mode without extra space
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}   % [H]: a figure or table stays exactly where it is written
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+
+\graphicspath{{../figures/pt/}}   % made by plotting/make_figures.py and make_figures_phase2.py
+
+% Portuguese names for the IEEEtran/babel captions
+\addto\captionsportuguese{%
+  \renewcommand{\abstractname}{Resumo}%
+  \renewcommand{\appendixname}{Anexo}%
+  \renewcommand{\tablename}{Tabela}%
+  \renewcommand{\figurename}{Fig.}%
+}
+\renewcommand{\IEEEkeywordsname}{Palavras-chave}
+
+\raggedbottom   % spare space at the bottom of a column, not between paragraphs
+\begin{document}
+
+\title{Aceleração com OpenMP e CUDA de uma Simulação de Dinâmica Molecular de Lennard-Jones no Deucalion}
+
+\author{
+  \IEEEauthorblockN{Bruna Paço (AE9976)}
+  \IEEEauthorblockA{\textit{Universidade do Minho}\\
+  Braga, Portugal\\
+  ae9976@alunos.uminho.pt}
+  \and
+  \IEEEauthorblockN{V\'{\i}tor Mina (PG64044)}
+  \IEEEauthorblockA{\textit{Universidade do Minho}\\
+  Braga, Portugal\\
+  pg64044@alunos.uminho.pt}
+}
+
+\maketitle
+
+\begin{abstract}
+Acelerámos uma simulação de dinâmica molecular com 5000 átomos de árgon no Deucalion.
+Na fase 1, com OpenMP num nó A64FX de 48 núcleos, a versão final divide os pares de átomos
+pelas \emph{threads} e cada \emph{thread} calcula 8 pares por instrução: 0,51\,s contra 326\,s do original
+($638\times$). Na fase 2, com CUDA numa GPU A100, a versão final faz todo o passo na GPU e
+calcula cada par uma vez: os 200 passos levam 30\,ms, mas o arranque e o fecho da GPU deixam
+o programa em 0,63\,s, mais do que no CPU. A GPU calcula $5\times$ mais pares por segundo do
+que o melhor CPU e compensa em simulações maiores ou mais longas: com 40\,000 átomos é
+$3,1\times$ mais rápida. Modelos feitos antes das medições previram onde a GPU passa à frente.
+\end{abstract}
+
+\begin{IEEEkeywords}
+OpenMP, CUDA, dinâmica molecular, escalabilidade, A64FX, A100
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Caso de Estudo e Metodologia}\label{sec:case}
+%=====================================================================
+O programa~\cite{md} simula $N=5000$ átomos de árgon numa caixa fechada (100\,K) durante
+200 passos de 5\,fs. Cada dois átomos repelem-se quando muito próximos e
+atraem-se fracamente mais longe (Lennard-Jones). Nenhum par é ignorado, por isso cada
+passo percorre os 12,5 milhões de pares: o dobro dos átomos é quatro vezes o trabalho. Cada passo move os átomos, recalcula as forças nas novas posições
+(\texttt{computeAccelerations}) e atualiza as velocidades; os átomos ressaltam nas
+paredes, o que dá a pressão.
+
+Posições, velocidades e acelerações (120\,KB cada) cabem na \emph{cache}, e cada par precisa de
+cerca de 30 operações e uma divisão: o programa é limitado pelo
+\emph{cálculo}, não pela memória.
+
+Na fase 1 usámos um nó A64FX (48 núcleos em 4 grupos de 12, 2\,GHz, vetores de 512 bits) e
+GCC 15.2.0. Na fase 2 usámos uma GPU NVIDIA A100 de 40\,GB (108 multiprocessadores, até 2048
+\emph{threads} em cada) com CUDA 12.6, sempre do mesmo tipo, e, para comparar, um nó x86 com dois
+AMD EPYC 7742 (128 núcleos). Medimos sempre o tempo do programa completo; salvo indicação,
+cada valor é a mediana de 5 execuções.
+
+%=====================================================================
+\section{Fase 1: OpenMP no A64FX}\label{sec:phase1}
+%=====================================================================
+\subsection{Pontos Críticos e Dependências}
+Começámos por medir onde o original gasta o tempo. O \texttt{perf} mostra duas funções
+com 99,95\%: \texttt{Potential} (66,5\%) e \texttt{computeAccelerations}
+(33,4\%), ambas ciclos sobre todos os pares. \texttt{Potential} demora o dobro porque
+visita cada par duas vezes e chama as funções lentas \texttt{pow} e \texttt{sqrt}: 258
+ciclos por par, com só 0,33 instruções por ciclo (Fig.~\ref{fig:perf}). Cada passo
+precisa das posições do anterior, por isso as \emph{threads} dividem os pares dentro de cada passo.
+\texttt{Potential} lê as mesmas posições que o ciclo das forças, que pode calcular ambos.
+
+\subsection{Alternativas de Paralelismo}
+O trabalho a dividir está nos ciclos sobre os pares (o resto é 0,05\%), a dois níveis:
+\emph{entre threads}, cada uma com parte dos átomos, e \emph{dentro de cada thread}, com
+instruções vetoriais (SIMD) que calculam vários pares de uma vez (8 no A64FX). Em
+\texttt{Potential}, cada par só soma à energia: basta uma redução. Nas forças, dividir o ciclo
+original pelas \emph{threads} cria um problema: cada par soma a força aos \emph{dois} átomos
+(3.ª lei de Newton), e duas \emph{threads} podem atualizar o mesmo átomo ao mesmo tempo e perder uma soma (\emph{data race}). Testámos três formas de o evitar: \textbf{V1}, cada \emph{thread} soma as forças numa cópia
+privada das acelerações, e as cópias são somadas uma vez por passo; \textbf{V2}, uma
+tabela partilhada com somas \texttt{atomic}: \emph{threads} no mesmo átomo esperam; \textbf{V3}, sem a 3.ª lei: cada \emph{thread} calcula a força
+total só dos seus átomos, sem partilha, mas cada par é calculado duas vezes. Implementámos
+as três e comparámo-las com o cálculo otimizado da Secção~\ref{sec:opt}
+(Tabela~\ref{tab:variants}), para que um cálculo lento não escondesse o custo de cada uma.
+
+\begin{table}[!h]
+\caption{Alternativas do ciclo das forças: tempo (s) por número de \emph{threads} e ganho de 12 para 48 (ideal $4\times$).}
+\label{tab:variants}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & 12 \emph{threads} & 24 \emph{threads} & 48 \emph{threads} & 12$\to$48 \\
+\midrule
+V1 cópias privadas & 1,60 & 0,85 & \textbf{0,51} & $3,13\times$ \\
+V2 atómicas & 18,03 & 10,21 & 5,94 & $3,03\times$ \\
+V3 sem a 3.ª lei & 1,93 & 0,99 & 0,53 & $3,61\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Para escolher, medimos o tempo de cada variante e quanto ganha ao passar de 12 para 48
+\emph{threads}: com o quádruplo das \emph{threads}, o ideal seria $4\times$. A V1 é a mais rápida com qualquer
+número de \emph{threads}, com a V3 muito perto: 0,51 e 0,53\,s com 48. A V3 calcula o dobro dos
+pares, mas, com uma \emph{thread}, só demora mais 21\%: o seu ciclo nunca escreve nos átomos
+parceiros e, ao contrário do da V1, lê cada coordenada da sua própria tabela. Também ganha
+mais ($3,61\times$ contra $3,13\times$), porque não tem cópias para somar. A V2 é mais de 11
+vezes mais lenta do que a V1: proteger cada soma obriga a calcular os pares um a um.
+Escolhemos a V1.
+
+\subsection{Implementação e Otimização}\label{sec:opt}
+Começámos pela V1.0: a V1 com \texttt{Potential} também dividido pelas \emph{threads}, 7,2\,s ($46\times$).
+A V1.1 visita cada par de \texttt{Potential} uma vez, sem \texttt{pow} nem \texttt{sqrt}
+(3,1\,s); a V1.2 faz o mesmo ao ciclo das forças, só com multiplicações e uma
+divisão (2,1\,s); a V1.3 calcula nele a energia (1,9\,s).
+
+Depois, era preciso repartir bem o trabalho (V1.4): o primeiro átomo tem 4999 parceiros e o
+último só um, por isso, com \texttt{static}, uma \emph{thread} tinha quase o dobro dos pares (3,50\,s).
+Dos escalonamentos testados (Anexo~\ref{ann:tuning}), o \texttt{dynamic,16}, que mistura
+átomos pesados e leves, foi o melhor (1,83\,s); fixar as \emph{threads} aos núcleos, espalhadas
+pelos 4 grupos, deu 1,81\,s, mais estável.
+
+A V1.4 ainda levava 1,80\,s, com 39 instruções por par (Fig.~\ref{fig:perf}), e o ciclo das forças
+compilado não tinha instruções vetoriais; compilar para o A64FX (\texttt{-mcpu=a64fx})
+não mudou nada. O compilador não o conseguiu vetorizar porque todos os pares do átomo $i$
+somavam a força no mesmo sítio da tabela. Na V1.5, o total do átomo $i$ é guardado à parte e
+somado uma vez por linha, e, com \texttt{omp simd}, cada \emph{thread} calcula vários parceiros de
+uma vez: são átomos diferentes, por isso as forças nunca colidem (1,16\,s). Mas o GCC usava
+vetores de 128 bits, com 2 pares; com \texttt{-msve-vector-bits=512} passam a ser 8 (0,71\,s). A divisão, uma por par, era agora
+a operação mais lenta; com uma mais rápida (\texttt{-mlow-precision-div}), que mantém os dígitos do original, o tempo desce para 0,51\,s (Fig.~\ref{fig:versions}). Com uma
+\emph{thread}, passar de 1 para 8 pares por instrução torna a V1.5 $2,1\times$ mais rápida; com a divisão rápida, $3,3\times$ (Anexo~\ref{ann:vector}).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\columnwidth]{fig_v2_versions.pdf}
+\caption{Aceleração face ao original (326\,s), 48 \emph{threads}, mediana de 5 (pontos).}
+\label{fig:versions}
+\end{figure}
+
+\subsection{Análise de Desempenho}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_v2_perf.pdf}
+\caption{\texttt{perf stat} por par e \texttt{perf record} com 48 \emph{threads}.}
+\label{fig:perf}
+\end{figure}
+
+A Fig.~\ref{fig:perf} mostra as instruções e ciclos por par (\texttt{perf stat}). A
+V1.4 tirou as operações lentas e repetidas; a V1.5 trata 8 pares por instrução, embora cada uma demore mais. Com 48 \emph{threads} (\texttt{perf record}), a V1.5 passa 6,8\% do tempo à espera do trinco
+que soma as cópias e 11,8\% no fim do ciclo.
+
+Medimos também a escalabilidade forte (Fig.~\ref{fig:scaling}, Anexo~\ref{ann:scaling}): a V1.5 é sempre mais
+rápida, mas a diferença para a V1.4 encolhe de $4,5\times$ com uma \emph{thread} para $3,5\times$ com 48, e a
+eficiência com 48 desce de 94\% (V1.4) para 74\% (V1.5).
+
+Para explicar esta descida, modelámos o tempo da V1.5 com $p$ \emph{threads}, em segundos, como
+$T(p) = 18,03/p + 0,090 + 0,0007\,p$,
+em que o primeiro termo é o trabalho dividido pelas \emph{threads} e o resto é o tempo que não diminui com mais \emph{threads}. Ajustado só com 1 a 24 \emph{threads}, prevê 0,50\,s para 48; medimos 0,51\,s (erro de 2,3\%).
+Do tempo previsto, 0,38\,s são trabalho dividido e 0,12\,s não: esta quarta parte, sobretudo a espera da
+Fig.~\ref{fig:perf}, limita a aceleração a $35\times$.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\columnwidth]{fig_v2_scaling.pdf}
+\caption{Escalabilidade forte face a 1 \emph{thread} (mediana de 3; tracejado: ideal).}
+\label{fig:scaling}
+\end{figure}
+
+Acima de 48 \emph{threads} o modelo já não se aplica: as \emph{threads} revezam-se nos núcleos e basta uma
+em espera para atrasar todo o passo (1,00\,s com 96), por isso usamos 48. Um nó x86 de 128
+núcleos chega a 0,32\,s.
+
+Para validar, comparámos 241 execuções com o original: as médias são iguais em todas. No
+último passo, verificado em 129, só a pressão (14 de 17 dígitos) e o último dígito das
+energias diferem, por as \emph{threads} somarem noutra ordem.
+
+%=====================================================================
+\section{Fase 2: CUDA na GPU}
+%=====================================================================
+Partimos do cálculo da V1.5: sem \texttt{pow} nem \texttt{sqrt}, uma divisão por par e a
+energia calculada com as forças. A A100 pode ter 221\,184 \emph{threads} ativas ao mesmo tempo, mas
+cada uma é muito mais lenta do que um núcleo do CPU: só compensa se houver trabalho para
+dezenas de milhares de \emph{threads}.
+
+\subsection{Primeiras Versões (V2.0 e V2.1)}
+Na V2.0, só as forças e a energia passam para a GPU, com uma \emph{thread} por átomo. Para evitar o
+\emph{data race} da Secção~\ref{sec:phase1} sem cópias privadas nem somas atómicas, cada \emph{thread} calcula a força
+total do seu átomo, como a V3: cada par é calculado duas vezes, mas nenhuma \emph{thread} escreve no
+átomo de outra. Em cada passo, as posições vão para a GPU e as acelerações voltam: 0,85\,s, mais
+lenta do que a V1.5. Na V2.1, todo o passo corre na GPU e os átomos ficam lá; por passo só
+voltam as somas para a saída (960 bytes em vez de 280\,KB). Ganhou pouco (0,83\,s; os passos
+descem de 269 para 249\,ms): segundo o \texttt{nsys}, as cópias da V2.0 levavam só 13\,ms.
+
+\subsection{Mais \emph{Threads} por Átomo (V2.2)}
+O \texttt{ncu} mostrou a causa (Tabela~\ref{tab:ncu}): com uma \emph{thread} por átomo, há só 5000
+\emph{threads}, 2\% das que a GPU aceita. Cada escalonador tem em média 1 \emph{warp} ativo (de 16
+possíveis), quase sempre à espera: emite uma instrução a cada 8,4 ciclos e o
+cálculo ocupa 10\% da capacidade. Mudar o tamanho dos blocos não mudou nada (252 a 274\,ms;
+Anexo~\ref{ann:gpu}). Na V2.2, os parceiros de cada átomo são divididos por 2 a 32 \emph{threads}, que
+somam os resultados no fim: os passos descem de 254 para 38\,ms (Fig.~\ref{fig:threads}). Com 32
+\emph{threads} por átomo há 6,6 \emph{warps} ativos por escalonador e o cálculo ocupa 74\% da capacidade; a
+espera principal passa a ser pelas unidades de cálculo ocupadas. Escolhemos 32 \emph{threads} por
+átomo. A memória da GPU quase não é usada (0,04\%), como previsto na Secção~\ref{sec:case}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_threads.pdf}
+\caption{V2.2: tempo dos passos por número de \emph{threads} por átomo (blocos de 128 \emph{threads}).}
+\label{fig:threads}
+\end{figure}
+
+\begin{table}[H]
+\caption{\texttt{ncu}, um cálculo das forças da V2.2: \emph{warps} ativos e instruções por ciclo, por escalonador; cálculo e memória da GPU (DRAM), em \% da capacidade.}
+\label{tab:ncu}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rrrrrr}
+\toprule
+Átomos & \emph{Threads}/átomo & \emph{Warps} ativos & Instr./ciclo & Cálculo & DRAM \\
+\midrule
+5000 & 1 & 1,00 & 0,12 & 10,0 & 0,01 \\
+5000 & 8 & 2,90 & 0,30 & 64,1 & 0,03 \\
+5000 & 32 & 6,64 & 0,38 & 73,6 & 0,04 \\
+40\,000 & 32 & 8,65 & 0,39 & 86,8 & 0,01 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cada Par uma Vez (V2.3)}
+A V2.2 calcula cada par duas vezes. Na V2.3, como na V1.5, cada par é calculado uma vez e a
+força é somada aos dois átomos, o que traz de volta o \emph{data race}: dois cálculos podem somar no
+mesmo átomo ao mesmo tempo. Dividimos os átomos em grupos de 32, e cada dois grupos encontram-se
+uma só vez (Fig.~\ref{fig:groups}). Cada grupo encontra os seguintes até meio da lista, por isso
+todos têm quase o mesmo trabalho; só dentro de cada grupo os pares são calculados duas vezes,
+menos de 1\% do total. Num encontro, os 32 átomos de um grupo percorrem os 32 do outro por uma
+ordem em que nenhum átomo é atualizado por dois cálculos ao mesmo tempo, por isso as forças são
+somadas sem colisões numa memória rápida do bloco (\emph{shared memory}). Só no fim do encontro passam
+para as acelerações, com uma soma atómica por átomo: 32 vezes menos do que uma por par.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_groups.pdf}
+\caption{Encontros entre grupos de 32 átomos, com 8 grupos. Linha: grupo cujos átomos calculam; coluna: grupo parceiro.}
+\label{fig:groups}
+\end{figure}
+
+Antes de medir, previmos 0,6 do tempo da V2.2: metade dos pares, cada um com cerca de 20\% mais
+trabalho, por atualizar dois átomos. Medimos 0,62 com 40\,000 átomos (1,14\,s contra 1,85) e 0,79
+com 5000 (30 contra 38\,ms; Fig.~\ref{fig:pairs}). Com uma soma atómica por par, como a V2 da
+fase 1, fica 4 a 7 vezes mais lenta do que a V2.2, pior do que previmos: as somas atómicas
+são mais lentas do que supusemos. A V2.3 é a versão final da fase 2.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_pairs.pdf}
+\caption{Tempo dos passos de cada forma de calcular os pares, a dividir pelo da V2.2 no mesmo \emph{job}.}
+\label{fig:pairs}
+\end{figure}
+
+O \texttt{ncu} mostra de onde vem o ganho (Tabela~\ref{tab:ncu23}). Por par, a V2.3 executa 23\%
+menos instruções do que a V2.2 (66 contra 86 com 40\,000 átomos), e não os 40\% que previmos:
+atualizar os dois átomos custa mais do que estimámos. Mas cada \emph{thread} usa menos registos (45
+contra 58), por isso cabem mais \emph{warps} ao mesmo tempo e a GPU emite mais instruções por ciclo
+(0,49 contra 0,39). Juntos, $0,77 \times 0,39/0,49 = 0,61$, o tempo medido. Com 5000 átomos dá
+0,65 (medimos 0,66), e o ganho é menor porque a V2.3 só usa 65\% da capacidade de cálculo.
+
+\begin{table}[H]
+\caption{\texttt{ncu}, um cálculo das forças, V2.2 (32 \emph{threads} por átomo) e V2.3 no mesmo \emph{job}: instruções por par (cada par contado uma vez), instruções por ciclo e \emph{warps} ativos por escalonador, cálculo em \% da capacidade.}
+\label{tab:ncu23}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Versão & Átomos & Instr./par & Instr./ciclo & \emph{Warps} ativos & Cálculo \\
+\midrule
+V2.2 & 5000 & 87,0 & 0,38 & 6,19 & 77,3 \\
+V2.3 & 5000 & 67,2 & 0,45 & 6,72 & 64,9 \\
+V2.2 & 40\,000 & 86,1 & 0,39 & 7,73 & 86,6 \\
+V2.3 & 40\,000 & 66,2 & 0,49 & 9,51 & 85,1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Avaliação de Desempenho}
+%=====================================================================
+Cada tamanho e cada número de passos foi comparado com a V1.5 nas mesmas condições, que com
+5000 átomos e 200 passos dá as médias do original. Em todas as 555 execuções de 200 passos na
+GPU, a linha das médias é igual em todos os dígitos impressos. No último passo, verificado em 40 execuções da V2.0 à V2.3, só a pressão (14 de 17 dígitos) e o último dígito das energias diferem, como na fase 1.
+
+\subsection{Número de Átomos}
+Corremos as versões finais de 2000 a 40\,000 átomos (Fig.~\ref{fig:sizes},
+Anexo~\ref{ann:sizes}). Antes de medir, previmos o tempo de cada versão só com as medições de
+5000 átomos: o cálculo dos pares cresce com o quadrado dos átomos e o resto do CPU com os
+átomos; na GPU há ainda uma parte fixa, o arranque e o fecho, que não depende deles.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_sizes.pdf}
+\caption{Programa completo por número de átomos. Linhas: previsões feitas só com as medições de 5000 átomos; a faixa da GPU cobre a parte fixa medida em dois nós, e os passos são os da V2.2 vezes 0,6.}
+\label{fig:sizes}
+\end{figure}
+
+Os CPUs seguem o modelo, exceto a V1.5 no ARM com exatamente 10\,000 átomos (+43\%): com as
+tabelas 64 posições mais longas, desce de 2,54 para 1,72\,s, por isso depende da posição das
+tabelas na memória. Na GPU, com 40\,000 átomos, os passos da V2.2 são 24\% mais rápidos do que o
+quadrado dos átomos prevê: a GPU fica mais ocupada (8,7 \emph{warps} ativos e 87\% de cálculo, contra
+6,6 e 74\% com 5000; Tabela~\ref{tab:ncu}). Neste nó, o arranque da GPU levou 0,41\,s, em vez dos
+cerca de 0,31\,s das outras medições, por isso a V2.3 fica acima da previsão com poucos átomos.
+
+O código de CPU mais rápido é a V3 no x86 (0,15\,s com 5000 átomos). A GPU passa-lhe à frente
+entre 14\,000 e 20\,000 átomos; para a V2.2 tínhamos previsto entre 12\,500 e 16\,200. Com
+40\,000 átomos, a V2.3 leva 1,94\,s, contra 6,10\,s da V3 no x86 e 25,9\,s da V1.5 no A64FX.
+
+\subsection{Número de Passos}
+A parte fixa da GPU não depende dos passos, por isso pesa menos numa simulação mais longa
+(Fig.~\ref{fig:steps}, Anexo~\ref{ann:steps}). Modelámos o tempo como uma parte fixa mais um tempo
+por passo, ambos medidos com 200 passos, e supusemos nula a parte fixa do CPU. Previmos que a
+V2.2 passaria a V3 no x86 aos 1019 passos; mediu-se cerca de 1400, e com a V2.3 cerca de 1200.
+A diferença vem das partes fixas: a do CPU é afinal de cerca de 0,03\,s, e a da GPU foi 0,06\,s
+maior neste \emph{job}. Com 5000 passos, a V2.3 leva 1,40\,s e a V3 no x86 3,05\,s.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_steps.pdf}
+\caption{Programa completo por número de passos, 5000 átomos. Linhas: previsões feitas com as medições de 200 passos.}
+\label{fig:steps}
+\end{figure}
+
+Até 2000 passos, as médias de todas as versões coincidem com as da V1.5 em pelo menos 8
+dígitos. Com 5000 passos já não: as diferenças de arredondamento crescem a cada passo, e as
+versões que somam por uma ordem que muda de execução para execução (V1.5, V2.3) diferem até
+1,4\% na pressão; as que calculam cada par duas vezes (V3, V2.2) repetem sempre o mesmo valor.
+Com tantos passos, comparar as médias já não mostra se uma versão está certa.
+
+\subsection{Onde Vai o Tempo na GPU}
+Com 5000 átomos, os passos são só 5\% do programa da V2.3 (35\,ms de 0,76\,s;
+Fig.~\ref{fig:parts}). O resto é o arranque (0,41\,s, sobretudo o primeiro pedido de memória à
+GPU, 184\,ms no \texttt{nsys}), o fecho (0,16\,s, a libertar a GPU) e o início e o fim do processo,
+fora do programa. Com 40\,000 átomos, os passos são 59\% do tempo. No CPU, a parte fixa é de
+cerca de 0,03\,s: com 5000 átomos e 200 passos, a GPU não pode ganhar.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_parts.pdf}
+\caption{Partes do tempo da V2.3 por número de átomos (execução mediana).}
+\label{fig:parts}
+\end{figure}
+
+\subsection{Escalabilidade no CPU x86}
+Para comparar com o melhor CPU, medimos a escalabilidade forte da V3 no x86
+(Fig.~\ref{fig:cpu}, Anexo~\ref{ann:x86}). Com 5000 átomos, 128 \emph{threads} dão $60\times$ (eficiência
+de 47\%). Com o modelo da fase 1, 9,14/$p$ mais uma parte que não diminui, esta parte é de cerca
+de 0,08\,s com 128 \emph{threads}, metade do tempo. Com 20\,000 átomos, cada \emph{thread} tem 16 vezes mais
+pares e a mesma parte pesa menos: de 8 para 128 \emph{threads} ganha $12\times$ em 16 (75\%). Mantendo
+os pares por \emph{thread} (2500 átomos com 2 \emph{threads} até 20\,000 com 128), o tempo passa de 1,19 para
+1,54\,s (77\%).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig_p2_cpu.pdf}
+\caption{Escalabilidade forte da V3 no x86 (mediana de 3; tracejado: ideal a partir do primeiro ponto).}
+\label{fig:cpu}
+\end{figure}
+
+%=====================================================================
+\section{Comparação Global}
+%=====================================================================
+A Tabela~\ref{tab:all} junta as versões finais das duas fases e o melhor CPU. Por par, a GPU é
+a mais rápida: com 40\,000 átomos, a V2.3 calcula 140 mil milhões de pares por segundo, $5,3\times$
+a V3 no x86 e $23\times$ a V1.5 no A64FX. Para a simulação, 1\,ps de 40\,000 átomos de árgon leva
+1,94\,s na GPU e 25,9\,s no A64FX. Mas, para o caso pedido, 5000 átomos e 200 passos, o CPU é mais
+rápido, porque a parte fixa da GPU é maior do que todo o tempo do CPU. Numa A100 de 80\,GB, os passos são só 2 a 4\% mais rápidos, por isso estas conclusões valem para os dois tipos.
+
+\begin{table}[H]
+\caption{Versões finais: programa completo (s) e mil milhões de pares por segundo nos passos com 40\,000 átomos (nos CPUs, no programa completo); 200 passos. Na GPU, cada coluna da V2.2 e da V2.3 vem de um só \emph{job}.}
+\label{tab:all}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrr}
+\toprule
+Versão & Máquina & 5000 át. & 40\,000 át. & Pares/s \\
+\midrule
+Original & A64FX, 1 \emph{thread} & 326 & -- & -- \\
+V1.5 & A64FX, 48 \emph{threads} & 0,51 & 25,9 & 6,2 \\
+V1.5 & x86, 128 \emph{threads} & 0,33 & 8,58 & 18,7 \\
+V3 & x86, 128 \emph{threads} & \textbf{0,15} & 6,10 & 26,4 \\
+V2.0 & A100 & 0,85 & -- & -- \\
+V2.1 & A100 & 0,83 & -- & -- \\
+V2.2 & A100 & 0,68 & 2,79 & 86,8 \\
+V2.3 & A100 & 0,63 & \textbf{1,94} & \textbf{140} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Conclusões}
+%=====================================================================
+Na fase 1, a versão final é $638\times$ mais rápida do que o original: menos instruções por par
+($86\to39$), 48 núcleos ($45\times$) e 8 pares por instrução (mais $3,5\times$). Na fase 2, a GPU
+só ficou ocupada com 32 \emph{threads} por átomo ($6,7\times$), e calcular cada par uma vez, com somas na
+\emph{shared memory}, deu mais $1,6\times$ com 40\,000 átomos. A GPU tem uma parte fixa de cerca de
+0,6\,s, por isso só compensa a partir de cerca de 15\,000 átomos ou 1200 passos; abaixo disso, o
+CPU é mais rápido.
+
+\begin{thebibliography}{1}
+\bibitem{md} J. J. Foley IV \emph{et al.}, ``MolecularDynamics: simple molecular
+dynamics,'' \url{https://github.com/FoleyLab/MolecularDynamics}.
+\end{thebibliography}
+
+%=====================================================================
+% Annexes (outside the 6-page limit)
+%=====================================================================
+\clearpage
+\appendices
+
+\section{Escalonamento, Afinidade e Política de Espera}\label{ann:tuning}
+Na V1.3, com 48 \emph{threads}, alterámos um parâmetro de cada vez, com 3 execuções cada; os
+restantes ficaram em \texttt{static,1}, sem afinidade e com a política de espera por
+omissão.
+
+\begin{table}[h]
+\caption{Tempo médio (s) e intervalo por parâmetro.}
+\label{tab:tuning}
+\centering\small
+\begin{tabular}{llrr}
+\toprule
+Parâmetro & Valor & Média & Intervalo \\
+\midrule
+Escalonamento & \texttt{static,1} & 1,929 & 1,872--1,965 \\
+ & \texttt{static} & 3,498 & 3,468--3,551 \\
+ & \texttt{static,4} & 1,912 & 1,887--1,935 \\
+ & \texttt{dynamic,4} & 1,841 & 1,820--1,872 \\
+ & \texttt{dynamic,16} & \textbf{1,832} & 1,819--1,842 \\
+ & \texttt{guided} & 3,424 & 3,415--3,438 \\
+\midrule
+Afinidade & nenhuma & 1,888 & 1,872--1,907 \\
+(\texttt{cores}) & \texttt{close} & 1,832 & 1,813--1,843 \\
+ & \texttt{spread} & \textbf{1,808} & 1,805--1,812 \\
+\midrule
+Pol.\ de espera & omissão & 1,911 & 1,863--1,936 \\
+ & \texttt{passive} & 2,149 & 2,112--2,194 \\
+ & \texttt{active} & \textbf{1,836} & 1,801--1,876 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Escalabilidade Forte no A64FX}\label{ann:scaling}
+Mediana de 3 execuções com $p$ \emph{threads}: tempo $T_p$ (s) e eficiência $E$ = aceleração
+/ $p$ (\%). Com 64 e 96 \emph{threads} há mais \emph{threads} do que núcleos.
+O modelo foi ajustado só com 1 a 24 \emph{threads}, por isso os valores para 32 e 48 são previsões.
+
+\begin{table}[h]
+\caption{Tempo e eficiência por número de \emph{threads}.}
+\label{tab:scaling}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrr}
+\toprule
+ & \multicolumn{2}{c}{V1.4} & \multicolumn{3}{c}{V1.5 (final)} \\
+$p$ & $T_p$ & $E$ & $T_p$ & $E$ & Modelo \\
+\midrule
+1 & 80,830 & 100,0 & 18,056 & 100,0 & 18,121 \\
+2 & 40,114 & 100,8 & 9,124 & 98,9 & 9,106 \\
+4 & 20,027 & 100,9 & 4,613 & 97,9 & 4,600 \\
+8 & 10,050 & 100,5 & 2,351 & 96,0 & 2,349 \\
+12 & 6,739 & 100,0 & 1,599 & 94,1 & 1,601 \\
+16 & 5,071 & 99,6 & 1,226 & 92,0 & 1,228 \\
+24 & 3,424 & 98,4 & 0,858 & 87,7 & 0,858 \\
+32 & 2,603 & 97,0 & 0,680 & 83,0 & 0,676 \\
+48 & 1,796 & 93,8 & 0,511 & 73,6 & 0,499 \\
+64 & 2,389 & 52,9 & 0,795 & 35,5 & -- \\
+96 & 2,483 & 33,9 & 1,004 & 18,7 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Efeito da Vetorização}\label{ann:vector}
+Uma \emph{thread}, uma execução por linha; instruções e ciclos por par medidos com \texttt{perf stat}.
+De 1 para 8 pares por instrução, o número de instruções fica $4,5\times$ menor, mas o de ciclos só $2,1\times$: cada instrução vetorial demora mais. A divisão rápida usa um pouco mais de
+instruções, mas muito menos ciclos.
+
+\begin{table}[h]
+\caption{Efeito do número de pares por instrução, 1 \emph{thread}.}
+\label{tab:vector}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & Pares/instr. & Tempo (s) & Instr. & Ciclos \\
+\midrule
+V1.4 & 1 & 81,3 & 39,3 & 63,6 \\
+V1.5 sem vetores & 1 & 60,9 & 31,3 & 48,7 \\
+V1.5, 128 bits & 2 & 49,2 & 17,2 & 39,2 \\
+V1.5, 512 bits & 8 & 29,1 & 7,0 & 23,1 \\
++ divisão rápida (final) & 8 & 18,6 & 7,7 & 14,9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Forma do Cálculo na GPU}\label{ann:gpu}
+Tempo dos passos (ms), 5000 átomos, mediana de 5; a V2.0 e a V2.1 num \emph{job}, a V2.2 noutro.
+A V2.0 e a V2.1 usam uma \emph{thread} por átomo, em blocos de 128.
+
+\begin{table}[h]
+\caption{Tempo dos passos por versão, \emph{threads} por bloco e \emph{threads} por átomo.}
+\label{tab:gpu}
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Versão & \emph{Threads}/bloco & \emph{Threads}/átomo & Passos (ms) \\
+\midrule
+V2.0 & 128 & 1 & 268,7 \\
+V2.1 & 128 & 1 & 248,9 \\
+V2.2 & 32 & 1 & 252,1 \\
+ & 64 & 1 & 253,2 \\
+ & 128 & 1 & 253,8 \\
+ & 256 & 1 & 273,6 \\
+ & 128 & 2 & 148,4 \\
+ & 128 & 4 & 79,2 \\
+ & 128 & 8 & 44,7 \\
+ & 128 & 16 & 39,7 \\
+ & 128 & 32 & \textbf{38,1} \\
+ & 256 & 8 & 48,0 \\
+ & 256 & 16 & 43,1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Tempo por Número de Átomos}\label{ann:sizes}
+Programa completo (s), mediana de 5 (3 na V3 com 28\,000 e 40\,000). A V2.2 e a V2.3 correram
+no mesmo \emph{job}; os CPUs com 128 (x86) e 48 (A64FX) \emph{threads}.
+
+\begin{table}[h]
+\caption{Tempo do programa completo por número de átomos.}
+\label{tab:sizes}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrr}
+\toprule
+Átomos & V1.5 A64FX & V1.5 x86 & V3 x86 & V2.2 & V2.3 \\
+\midrule
+2000 & 0,167 & 0,111 & \textbf{0,057} & 0,891 & 0,721 \\
+3500 & 0,295 & 0,212 & \textbf{0,097} & 0,836 & 0,830 \\
+5000 & 0,509 & 0,326 & \textbf{0,153} & 0,902 & 0,761 \\
+7000 & 0,917 & 0,501 & \textbf{0,251} & 0,902 & 0,798 \\
+10\,000 & 2,536 & 0,849 & \textbf{0,454} & 0,938 & 0,927 \\
+14\,000 & 3,240 & 1,421 & \textbf{0,817} & 1,108 & 0,996 \\
+20\,000 & 6,774 & 2,520 & 1,570 & 1,278 & \textbf{1,169} \\
+28\,000 & 13,263 & 4,444 & 3,032 & 1,707 & \textbf{1,455} \\
+40\,000 & 25,894 & 8,577 & 6,102 & 2,794 & \textbf{1,936} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Tempo por Número de Passos}\label{ann:steps}
+Programa completo (s), 5000 átomos, mediana de 5 na GPU e de 3 nos CPUs.
+
+\begin{table}[h]
+\caption{Tempo do programa completo por número de passos.}
+\label{tab:steps}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrr}
+\toprule
+Passos & V1.5 A64FX & V1.5 x86 & V3 x86 & V2.2 & V2.3 \\
+\midrule
+200 & 0,509 & 0,334 & \textbf{0,155} & 0,682 & 0,634 \\
+500 & 1,220 & 0,791 & \textbf{0,354} & 0,735 & 0,667 \\
+1000 & 2,744 & 1,549 & \textbf{0,689} & 0,870 & 0,770 \\
+2000 & 4,781 & 3,960 & 1,302 & 1,048 & \textbf{0,925} \\
+5000 & 12,375 & 10,644 & 3,047 & 1,621 & \textbf{1,400} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Escalabilidade no x86}\label{ann:x86}
+V3, mediana de 3: tempo $T_p$ (s) e eficiência $E$ (\%), face a 1 \emph{thread} com 5000 átomos e
+face a 8 \emph{threads} com 20\,000.
+
+\begin{table}[h]
+\caption{Tempo e eficiência da V3 no x86 por número de \emph{threads}.}
+\label{tab:x86}
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule
+ & \multicolumn{2}{c}{5000 átomos} & \multicolumn{2}{c}{20\,000 átomos} \\
+$p$ & $T_p$ & $E$ & $T_p$ & $E$ \\
+\midrule
+1 & 9,136 & 100,0 & -- & -- \\
+2 & 4,603 & 99,2 & -- & -- \\
+4 & 2,333 & 97,9 & -- & -- \\
+8 & 1,184 & 96,5 & 18,488 & 100,0 \\
+16 & 0,617 & 92,5 & 9,247 & 100,0 \\
+32 & 0,351 & 81,3 & 4,737 & 97,6 \\
+64 & 0,209 & 68,3 & 2,463 & 93,8 \\
+128 & 0,151 & 47,3 & 1,541 & 75,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
