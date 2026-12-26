@@ -321,7 +321,7 @@ Anexo~\ref{ann:sizes}). Antes de medir, previmos o tempo de cada versão só com
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{fig_p2_sizes.pdf}
-\caption{Programa completo por número de átomos. Linhas: previsões feitas só com as medições de 5000 átomos; a faixa da GPU cobre a parte fixa medida em dois nós, e os passos são os da V2.2 vezes 0,6.}
+\caption{Programa completo por número de átomos. Linhas: previsões feitas só com as medições de 5000 átomos; a da GPU usa a parte fixa da V2.2 na A100 de 40\,GB, e os passos da V2.2 vezes 0,6.}
 \label{fig:sizes}
 \end{figure}
 
@@ -333,7 +333,7 @@ quadrado dos átomos prevê: a GPU fica mais ocupada (8,7 \emph{warps} ativos e 
 cerca de 0,31\,s das outras medições, por isso a V2.3 fica acima da previsão com poucos átomos.
 
 O código de CPU mais rápido é a V3 no x86 (0,15\,s com 5000 átomos). A GPU passa-lhe à frente
-entre 14\,000 e 20\,000 átomos; para a V2.2 tínhamos previsto entre 12\,500 e 16\,200. Com
+entre 14\,000 e 20\,000 átomos; o modelo da V2.2, com a parte fixa medida na A100 de 40\,GB, dá 15\,500. Com
 40\,000 átomos, a V2.3 leva 1,94\,s, contra 6,10\,s da V3 no x86 e 25,9\,s da V1.5 no A64FX.
 
 \subsection{Número de Passos}

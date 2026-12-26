@@ -317,7 +317,7 @@ not depend on them.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{fig_p2_sizes.pdf}
-\caption{Whole program by number of atoms. Lines: predictions made from the 5000-atom measurements only; the GPU band covers the fixed part measured on two nodes, and its steps are V2.2's times 0.6.}
+\caption{Whole program by number of atoms. Lines: predictions made from the 5000-atom measurements only; the GPU's uses V2.2's fixed part on the 40\,GB A100, and V2.2's steps times 0.6.}
 \label{fig:sizes}
 \end{figure}
 
@@ -329,7 +329,7 @@ predicts: the GPU is busier (8.7 active warps and 87\% computation, against 6.6 
 so of the other measurements, so V2.3 is above the prediction with few atoms.
 
 The fastest CPU code is V3 on x86 (0.15\,s with 5000 atoms). The GPU overtakes it between
-14\,000 and 20\,000 atoms; for V2.2 we had predicted between 12\,500 and 16\,200. With 40\,000
+14\,000 and 20\,000 atoms; the V2.2 model, with the fixed part measured on the 40\,GB A100, gives 15\,500. With 40\,000
 atoms, V2.3 takes 1.94\,s, against 6.10\,s for V3 on x86 and 25.9\,s for V1.5 on the A64FX.
 
 \subsection{Number of Steps}

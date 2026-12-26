@@ -169,9 +169,10 @@ SIZE_SERIES = [("arm", "arm", "v1_5_tuned_simd", "", "arm48_v1_5"),
 
 
 def fig_sizes(t, out):
-    """Markers are medians; lines were predicted from the 5000-atom times only. The GPU has a band
-    because its fixed time had two values, on two nodes; its steps are V2.2's times 0.6, the
-    assumption made for V2.3 before measuring it. Straight lines = powers of the atoms."""
+    """Markers are medians; lines were predicted from the 5000-atom times only. The GPU line is
+    V2.2 at 5000 atoms on the A100 40 GB (job 2349894, the GPU type V2.3 ran on): its fixed time
+    (whole program minus steps) plus its steps times 0.6, the assumption made for V2.3 before
+    measuring it. Straight lines = powers of the atoms."""
     fig, ax = style.figure(2.6)
     fine = [2000 * 20 ** (i / 60) for i in range(61)]
     for i, (name, machine, version, split, model) in enumerate(SIZE_SERIES):
@@ -179,9 +180,10 @@ def fig_sizes(t, out):
         if model:
             ax.plot(fine, [predict(model, n) for n in fine], color=c, linewidth=1)
         else:
-            band = [[WORK_PER_PAIR * MODELS[m][0] * (n / 5000) ** 2 + MODELS[m][2] for n in fine]
-                    for m in ("gpu_v2_2_fast_node", "gpu_v2_2_slow_node")]
-            ax.fill_between(fine, *band, color=c, alpha=0.35, linewidth=0)
+            runs = sizes["gpu40"]["v2_2", "32", "5000"]
+            fixed = statistics.median(int(r["time_ms"]) - float(r["steps_ms"]) for r in runs) / 1000
+            steps = median_s(runs, "steps_ms")
+            ax.plot(fine, [WORK_PER_PAIR * steps * (n / 5000) ** 2 + fixed for n in fine], color=c, linewidth=1)
         if machine:
             y = [median_s(sizes[machine][version, split, str(n)]) for n in SIZES]
         else:

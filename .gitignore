@@ -21,3 +21,10 @@ make_submission*.sh
 
 # Phase 1 grade sheet (all groups)
 docs/WA1-MXX-notas-v0.pdf
+
+# The assignments (teachers' material): kept locally, not in the repository
+docs/WA1_26-27.pdf
+docs/WAFinal_26-27.pdf
+
+# Built by make check / make speedup
+build/

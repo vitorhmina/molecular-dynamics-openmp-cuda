@@ -7,7 +7,10 @@ A Lennard-Jones molecular dynamics simulation of 5000 argon atoms, made faster i
 
 **Techniques:** OpenMP (reductions, loop scheduling, thread pinning, `omp simd`), ARM SVE vectorisation, CUDA (threads per atom, shared memory, atomic additions), profiling with `perf`, `nsys` and `ncu`, performance models made before measuring, strong scaling, Slurm jobs on a supercomputer.
 
-**Reports:** final report, both phases (6 pages + annexes): [English](docs/report_final/report_final_en.pdf) · [Portuguese](docs/report_final/report_final_pt.pdf). Phase 1 report as delivered: [English](docs/report/report_en.pdf) · [Portuguese](docs/report/report_pt.pdf). Course project for Parallel Computing, MSc in Informatics Engineering, University of Minho, 2026/2027 (assignments: [phase 1](docs/WA1_26-27.pdf), [final](docs/WAFinal_26-27.pdf)).
+A course project for Parallel Computing (MSc in Informatics Engineering, University of Minho, 2026/27). The reports:
+
+- **Final report:** [English](docs/report_final/report_final_en.pdf) · [Portuguese](docs/report_final/report_final_pt.pdf)
+- **Phase 1 report:** [English](docs/report/report_en.pdf) · [Portuguese](docs/report/report_pt.pdf)
 
 ## The simulation
 
@@ -17,15 +20,7 @@ The positions, velocities and accelerations (120 KB each) fit in cache, and each
 
 ## Where the time goes
 
-`perf` on the original code shows two functions taking 99.95 % of the time, both loops over every pair of atoms:
-
-| Function | Share of run time | Work per call |
-| --- | ---: | --- |
-| `Potential` | 66.5 % | every pair twice (25 M), with `pow` and `sqrt` |
-| `computeAccelerations` | 33.4 % | every pair once (12.5 M) |
-| everything else | 0.05 % | loops over the atoms |
-
-Each step needs the positions from the previous one, so the steps run in order: the threads split the pairs within each step.
+`perf` on the original code shows two loops over every pair of atoms taking 99.95 % of the time: the energy (`Potential`, 66.5 %, every pair twice with `pow` and `sqrt`) and the forces (`computeAccelerations`, 33.4 %). Each step needs the positions from the previous one, so the threads split the pairs within each step.
 
 # Phase 1: OpenMP on the A64FX
 
@@ -59,8 +54,6 @@ Each version fixes what measuring the previous one showed:
 
 ![Speedup of each version at 48 threads](results/figures/png/fig_v2_versions.png)
 
-The fast division only pays off once the loop is vectorised: without vectors it is slower (V1.4 goes from 1.80 s to 2.09 s). V1.0–V1.4 and the V1.5 steps were timed in two Slurm jobs, median of 5 runs each.
-
 ## Performance analysis
 
 ![perf stat per pair and perf record at 48 threads](results/figures/png/fig_v2_perf.png)
@@ -73,7 +66,7 @@ The fast division only pays off once the loop is vectorised: without vectors it 
 
 **Model.** We modelled V1.5's time with *p* threads as T(p) = 18.03/p + 0.090 + 0.0007p seconds: the work split across the threads plus a part that does not shrink. Fitted only on 1 to 24 threads, it predicts 0.50 s at 48; we measured 0.51 s. A quarter of that time does not shrink with more threads, which caps the speedup at 35×.
 
-**Beyond 48 threads.** On the A64FX, extra threads take turns on the 48 cores, and one waiting thread delays the whole step (0.80 s with 64 threads, 1.00 s with 96), so the Makefile uses 48. On a 128-core x86 node V1.5 reaches 0.32 s but levels off at 39×: each extra thread is one more copy to add every step.
+**Beyond 48 threads.** On the A64FX extra threads take turns on the 48 cores and slow the step down (1.00 s with 96). On a 128-core x86 node V1.5 reaches 0.32 s but levels off: each extra thread is one more copy to add every step.
 
 # Phase 2: CUDA on the A100
 
@@ -100,15 +93,13 @@ Computing each pair once and adding the force to both atoms brings back the race
 
 We predicted 0.6 of V2.2's time and measured 0.62 with 40,000 atoms. `ncu` shows where the gain comes from: 23 % fewer instructions per pair (66 against 86), and fewer registers per thread (45 against 58), so more warps fit and the GPU issues more instructions per cycle (0.49 against 0.39). Together, 0.77 × 0.39/0.49 = 0.61. With 5000 atoms V2.3 uses only 65 % of the compute capacity, so the gain is smaller.
 
-## Where the GPU time goes
+## When the GPU pays off
 
-With 5000 atoms the steps are only 5 % of V2.3's run: most of the time is starting the GPU (0.41 s, mainly the first memory request) and closing it (0.16 s). On the CPU the fixed part is about 0.03 s, so for 5000 atoms and 200 steps the GPU cannot win.
+With 5000 atoms the steps are only 5 % of V2.3's run: most of the time is starting the GPU (0.41 s, mainly the first memory request) and closing it (0.16 s), against about 0.03 s of fixed time on the CPU. So for the assignment's 5000 atoms and 200 steps the GPU cannot win.
 
 ![Parts of V2.3's time by number of atoms](results/figures/png/fig_p2_parts.png)
 
-## When the GPU pays off
-
-Before measuring, we predicted each version's time from the 5000-atom runs alone: the pairs grow with the square of the atoms, and the GPU adds a fixed part. The GPU overtakes the best CPU (V3, each pair twice, on the 128-core x86 node) between 14,000 and 20,000 atoms (predicted 12,500–16,200 for V2.2), or after about 1200 steps (predicted 1019).
+Before measuring, we predicted each version's time from the 5000-atom runs alone: the pairs grow with the square of the atoms, and the GPU adds a fixed part. The GPU overtakes the best CPU (V3, each pair twice, on the 128-core x86 node) between 14,000 and 20,000 atoms (the V2.2 model, with the fixed part measured on the 40 GB A100, gives 15,500), or after about 1200 steps (predicted 1019).
 
 ![Whole program by number of atoms, with predictions](results/figures/png/fig_p2_sizes.png)
 
@@ -121,59 +112,17 @@ Before measuring, we predicted each version's time from the 5000-atom runs alone
 | V2.2 | A100 | 0.68 s | 2.79 s | 86.8 |
 | V2.3 | A100 | 0.63 s | **1.94 s** | **140** |
 
-## Correctness
+## Run it on your own machine
 
-Every benchmark run is checked against the original output. In all 241 CPU runs and 555 GPU runs of 200 steps the averages are identical in every printed digit. In the last step only the pressure (14 of 17 digits) and the energies' last digit differ, because the threads add the same numbers in a different order.
-
-## How to run
-
-Each version folder builds and runs on its own. The final GPU version is the one submitted:
+The final CPU version is plain C++ and OpenMP, so it also runs on an ordinary desktop or laptop. On Linux, or WSL on Windows, with `g++`, from the top of the repository:
 
 ```bash
-cd versions/v2_3_cuda_pairs_once
-make            # builds ./md with nvcc -O3 -arch=sm_80 (loads GCC and CUDA modules if nvcc is not on the PATH)
-make run        # submits run.sh to an A100 node with sbatch; the job builds and runs md with 5000 atoms
+make check                # V1.5 built for your CPU, 5000 atoms: compares its averages with the original's
+make speedup              # the original (1 thread) against V1.5 (all threads), 2000 atoms, same averages checked
+make speedup ATOMS=5000   # the full problem of the reports
 ```
 
-The final CPU version targets the A64FX:
-
-```bash
-cd versions/v1_5_tuned_simd
-make            # builds ./md (-O3 -ffast-math -fopenmp -mcpu=a64fx -msve-vector-bits=512 ...)
-make run        # 48 threads, pinned to cores; writes cp_output.txt and cp_average.txt
-```
-
-On another machine, use `versions/v1_4_tuned` (portable flags) and set the thread count yourself, e.g. `OMP_NUM_THREADS=8 make run`.
-
-## Reproducing the measurements
-
-The benchmarks are Slurm scripts for Deucalion. Each compiles the code from `versions/` or `variants/`, checks every run against `benchmarks/reference/`, and writes its log to `results/raw/`. Submit them from `benchmarks/`, e.g. `sbatch 6_final.sh`.
-
-| Script | What it measures |
-| --- | --- |
-| `1_force_variants.sh` | the three race-free variants at 16 and 48 threads |
-| `2_compiler_flags.sh` | compiler flags and `OMP_WAIT_POLICY` |
-| `3_omp_tuning.sh` | loop schedule, thread binding and wait policy for V1.3 |
-| `4_all_versions.sh` | original code and V1.0–V1.4 in one job |
-| `5_scaling.sh` | strong scaling of V1.0–V1.4, 1 to 48 threads |
-| `6_final.sh` | the V1.5 steps, strong scaling up to 96 threads, `perf stat` and `perf record` |
-| `7_x86.sh` | strong scaling of V1.4 and V1.5 on a 128-core x86 node |
-| `8_optimised_variants.sh` | the three race-free variants on the optimised force loop |
-| `9_pairs_twice.sh` | variant 3 (each pair twice) with V1.5's optimisations |
-| `10_cuda_first.sh` … `12_cuda_split.sh` | V2.0, V2.1 and V2.2 (block sizes, threads per atom) |
-| `13_sizes_*.sh` | 2000 to 40,000 atoms on A64FX, x86 and GPU |
-| `14_arm_why.sh`, `15_gpu_profile.sh` | `perf` on the A64FX; `nsys` and `ncu` on V2.0–V2.2 |
-| `16_pairs_once.sh` | V2.3 and its atomic-per-pair alternative against V2.2 |
-| `17_steps_*.sh` | 200 to 5000 steps on A64FX, x86 and GPU |
-| `18_x86_scaling.sh` | strong and weak scaling of V3 on x86 |
-| `19_sizes_v2_3.sh` | V2.3 from 2000 to 40,000 atoms |
-| `20_last_step.sh` | last-step digits of V2.0–V2.3 against the original |
-| `21_profile_v2_3.sh` | `nsys` and `ncu` on V2.3 against V2.2 |
-| `check_package.sh` | builds and runs a submission folder the way it is graded (`make run`) |
-
-Logs from jobs 6 and 7 label V1.5 as `v1_9`, its name before the versions were renumbered. The predictions made before the size and steps tests are in `plotting/predict_sizes.py` and `plotting/predict_pairs_steps.py`.
-
-`python plotting/make_figures.py` (phase 1) and `python plotting/make_figures_phase2.py` (phase 2) rebuild the tables in `results/data/` and every figure (PDF in `results/figures/en/` and `pt/`), and copy the reports' figures to `docs/figures/`.
+Both stop with an error if the averages differ from the original's in any printed digit, the same check every one of the 796 benchmark runs on Deucalion passed. For example, on a laptop with a 6-core AMD Ryzen 5 5500U, the original takes 34 s and V1.5 2.0 s with 5000 atoms (17×, median of 3 runs; times vary from run to run).
 
 ## Repository
 
@@ -186,19 +135,12 @@ versions/            one folder per version, each with Makefile, inputdata.txt a
   v2_3_cuda_pairs_once/  final GPU version (src/MD.cu, Makefile, run.sh)
   explored/            other versions tried, not in the report (logs in results/raw/explore/)
 variants/            the three race-free force-loop variants
-benchmarks/          Slurm scripts (common.sh holds the shared setup), reference/ = original output
-plotting/            make_figures.py (phase 1) and make_figures_phase2.py build the tables and figures; style.py is the shared look
+Makefile             make check and make speedup for any Linux machine (runs benchmarks/local.sh)
+benchmarks/          the Slurm jobs behind every measurement, numbered in order; local.sh; reference/ = original output
+plotting/            the predictions (predict_*.py) and the scripts that build every table and figure from the logs
 docs/                report_final/ = the final report, both phases; report/ = the phase 1 report as delivered;
-                     report_revised/ = phase 1 revised after the feedback (each _pt and _en); slides/ = the defence slides;
-                     WA1_26-27.pdf and WAFinal_26-27.pdf = the assignments
+                     report_revised/ = phase 1 revised after the feedback (each _pt and _en)
 results/raw/         raw Slurm logs and perf output, one folder per experiment
 results/data/        tables computed from raw/
 results/figures/     PDF figures in English (en/) and Portuguese (pt/), PNG copies for this README (png/)
 ```
-
-## Authors
-
-| Name | Number |
-| --- | --- |
-| Bruna Paço | AE9976 |
-| Vítor Mina | PG64044 |
