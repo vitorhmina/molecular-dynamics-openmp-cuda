@@ -2,15 +2,16 @@
 
 A Lennard-Jones molecular dynamics simulation of 5000 argon atoms, made faster in two phases on the [Deucalion](https://www.macc.fccn.pt/) supercomputer, with the same results as the original:
 
-- **Phase 1, OpenMP on one 48-core A64FX node:** 326 s → **0.51 s**, 638× faster.
-- **Phase 2, CUDA on an NVIDIA A100 GPU:** the 200 steps take 30 ms, and the GPU computes **5.3× more pairs per second** than the best CPU (a 128-core x86 node). But starting and closing the GPU costs about 0.6 s, so the GPU only wins from about 15,000 atoms or 1200 steps; with 40,000 atoms it is 3.1× faster than that CPU.
+- **Phase 1, OpenMP on one 48-core node of the ARM partition (A64FX):** 326 s → **0.51 s**, 638× faster.
+- **Phase 2, CUDA on the GPU partition (NVIDIA A100 40 GB):** the 200 steps take 30 ms, and the GPU computes **5.3× more pairs per second** than the best CPU (a 128-core node of the x86 partition, two AMD EPYC 7742). But starting and closing the GPU costs about 0.6 s, so the GPU only wins from about 15,000 atoms or 1200 steps; with 40,000 atoms it is 3.1× faster than that CPU.
 
 **Techniques:** OpenMP (reductions, loop scheduling, thread pinning, `omp simd`), ARM SVE vectorisation, CUDA (threads per atom, shared memory, atomic additions), profiling with `perf`, `nsys` and `ncu`, performance models made before measuring, strong scaling, Slurm jobs on a supercomputer.
 
-A course project for Parallel Computing (MSc in Informatics Engineering, University of Minho, 2026/27). The reports:
+A course project for Parallel Computing (MSc in Informatics Engineering, University of Minho, 2026/27). The reports and slides:
 
 - **Final report:** [English](docs/report_final/report_final_en.pdf) · [Portuguese](docs/report_final/report_final_pt.pdf)
 - **Phase 1 report:** [English](docs/report/report_en.pdf) · [Portuguese](docs/report/report_pt.pdf)
+- **Defence slides (Portuguese):** [PDF](docs/slides/slides.pdf) · [PowerPoint](docs/slides/slides.pptx)
 
 ## The simulation
 
@@ -22,7 +23,7 @@ The positions, velocities and accelerations (120 KB each) fit in cache, and each
 
 `perf` on the original code shows two loops over every pair of atoms taking 99.95 % of the time: the energy (`Potential`, 66.5 %, every pair twice with `pow` and `sqrt`) and the forces (`computeAccelerations`, 33.4 %). Each step needs the positions from the previous one, so the threads split the pairs within each step.
 
-# Phase 1: OpenMP on the A64FX
+# Phase 1: OpenMP on ARM
 
 ## Splitting the work without losing updates
 
@@ -60,17 +61,17 @@ Each version fixes what measuring the previous one showed:
 
 **Work per pair.** The gains come from doing less work per pair: V1.4 removed the slow, repeated operations (86 → 39 instructions per pair), and V1.5 handles 8 pairs per instruction (7.7). The time drops less than the instruction count, because each vector instruction takes more cycles to complete.
 
-![Strong scaling on A64FX and x86](results/figures/png/fig_v2_scaling.png)
+![Strong scaling on ARM and x86](results/figures/png/fig_v2_scaling.png)
 
 **Strong scaling** (the same problem with more and more threads). V1.5 is faster at every thread count, but the gap shrinks: 4.5× at one thread, 3.5× at 48, and the efficiency drops from 94 % (V1.4) to 74 % (V1.5). `perf record` shows where the time goes: 6.8 % waiting for the lock that adds the private copies one at a time, and 11.8 % waiting at the end of the loop.
 
 **Model.** We modelled V1.5's time with *p* threads as T(p) = 18.03/p + 0.090 + 0.0007p seconds: the work split across the threads plus a part that does not shrink. Fitted only on 1 to 24 threads, it predicts 0.50 s at 48; we measured 0.51 s. A quarter of that time does not shrink with more threads, which caps the speedup at 35×.
 
-**Beyond 48 threads.** On the A64FX extra threads take turns on the 48 cores and slow the step down (1.00 s with 96). On a 128-core x86 node V1.5 reaches 0.32 s but levels off: each extra thread is one more copy to add every step.
+**Beyond 48 threads.** On ARM, extra threads take turns on the 48 cores and slow the step down (1.00 s with 96). On a 128-core x86 node V1.5 reaches 0.32 s but levels off: each extra thread is one more copy to add every step.
 
-# Phase 2: CUDA on the A100
+# Phase 2: CUDA on the GPU
 
-We started from V1.5's computation (no `pow` or `sqrt`, one division per pair, the energy computed with the forces). The A100 can run 221,184 threads at once, but each is much slower than a CPU core, so it only pays off with work for tens of thousands of threads.
+We started from V1.5's computation (no `pow` or `sqrt`, one division per pair, the energy computed with the forces). The GPU (an A100) can run 221,184 threads at once, but each is much slower than a CPU core, so it only pays off with work for tens of thousands of threads.
 
 | Version | Change | Steps (5000 atoms) | Whole program |
 | --- | --- | ---: | ---: |
@@ -99,18 +100,18 @@ With 5000 atoms the steps are only 5 % of V2.3's run: most of the time is starti
 
 ![Parts of V2.3's time by number of atoms](results/figures/png/fig_p2_parts.png)
 
-Before measuring, we predicted each version's time from the 5000-atom runs alone: the pairs grow with the square of the atoms, and the GPU adds a fixed part. The GPU overtakes the best CPU (V3, each pair twice, on the 128-core x86 node) between 14,000 and 20,000 atoms (the V2.2 model, with the fixed part measured on the 40 GB A100, gives 15,500), or after about 1200 steps (predicted 1019).
+Before measuring, we predicted each version's time from the 5000-atom runs alone: the pairs grow with the square of the atoms, and the GPU adds a fixed part. The GPU overtakes the best CPU (V3, each pair twice, on the 128-core x86 node) between 14,000 and 20,000 atoms (the V2.2 model gives 15,500), or after about 1200 steps (predicted: about 1000).
 
 ![Whole program by number of atoms, with predictions](results/figures/png/fig_p2_sizes.png)
 
 | Version | Machine | 5000 atoms | 40,000 atoms | Billion pairs/s |
 | --- | --- | ---: | ---: | ---: |
-| original | A64FX, 1 thread | 326 s | – | – |
-| V1.5 | A64FX, 48 threads | 0.51 s | 25.9 s | 6.2 |
+| original | ARM, 1 thread | 326 s | – | – |
+| V1.5 | ARM, 48 threads | 0.51 s | 25.9 s | 6.2 |
 | V1.5 | x86, 128 threads | 0.33 s | 8.58 s | 18.7 |
 | V3 | x86, 128 threads | **0.15 s** | 6.10 s | 26.4 |
-| V2.2 | A100 | 0.68 s | 2.79 s | 86.8 |
-| V2.3 | A100 | 0.63 s | **1.94 s** | **140** |
+| V2.2 | GPU | 0.68 s | 2.79 s | 86.8 |
+| V2.3 | GPU | 0.63 s | **1.94 s** | **140** |
 
 ## Run it on your own machine
 
@@ -138,8 +139,7 @@ variants/            the three race-free force-loop variants
 Makefile             make check and make speedup for any Linux machine (runs benchmarks/local.sh)
 benchmarks/          the Slurm jobs behind every measurement, numbered in order; local.sh; reference/ = original output
 plotting/            the predictions (predict_*.py) and the scripts that build every table and figure from the logs
-docs/                report_final/ = the final report, both phases; report/ = the phase 1 report as delivered;
-                     report_revised/ = phase 1 revised after the feedback (each _pt and _en)
+docs/                report/ = the phase 1 report, report_final/ = the final report (each _pt and _en), slides/ = the defence slides (Portuguese)
 results/raw/         raw Slurm logs and perf output, one folder per experiment
 results/data/        tables computed from raw/
 results/figures/     PDF figures in English (en/) and Portuguese (pt/), PNG copies for this README (png/)

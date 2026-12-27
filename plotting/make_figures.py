@@ -161,8 +161,8 @@ for lang, out in each_language():
 allv = read_runs(latest_log("4_all_versions", "all"), "version")
 ORIGINAL_JOB_S = mean(allv[("v0", 48)])     # read_runs labels runs without threads= as 48
 VERSIONS = [
-    ("V1.0", allv[("v1_0", 48)], {"en": "variant 1 + parallel Potential",
-                                  "pt": "variante 1 + Potential paralelo"}),
+    ("V1.0", allv[("v1_0", 48)], {"en": "private copies + parallel Potential",
+                                  "pt": "cópias privadas + Potential paralelo"}),
     ("V1.1", allv[("v1_1", 48)], {"en": "Potential: each pair once, no pow",
                                   "pt": "Potential: cada par uma vez, sem pow"}),
     ("V1.2", allv[("v1_2", 48)], {"en": "force loop: no pow, one division",
@@ -299,7 +299,7 @@ write_csv("6_final_perf.csv", ["version", "threads", "cycles", "instructions", "
             f"{d.get('instructions', 0) / PAIRS:.1f}"] for (v, t), d in perf.items()])
 
 # ------------------------------------------------------------------ figure: versions at 48 threads
-OLD = [("v1_0", "V1.0", {"en": "variant 1 + parallel Potential", "pt": "variante 1 + Potential paralelo"}),
+OLD = [("v1_0", "V1.0", {"en": "private copies + parallel Potential", "pt": "cópias privadas + Potential paralelo"}),
        ("v1_1", "V1.1", {"en": "Potential: each pair once, no pow", "pt": "Potential: cada par uma vez, sem pow"}),
        ("v1_2", "V1.2", {"en": "force loop: no pow, one division", "pt": "ciclo das forças: sem pow, uma divisão"}),
        ("v1_3", "V1.3", {"en": "energy computed in the force loop", "pt": "energia calculada no ciclo das forças"}),
@@ -343,9 +343,9 @@ for lang, out in each_language():
     # LINEAR axes, the same in both panels: the distance to the ideal line is the lost speedup.
     fig, axes = style.plt.subplots(2, 1, figsize=(style.COLUMN_IN, 1.95), layout="constrained")
     for ax, curves, cores, title in (
-            (axes[0], arm_curves, 48, {"en": "A64FX, 48 cores (the target)", "pt": "A64FX, 48 núcleos (o alvo)"}),
-            (axes[1], x86_curves, 128, {"en": "x86, 2× EPYC 7742, 128 cores (comparison)",
-                                        "pt": "x86, 2× EPYC 7742, 128 núcleos (comparação)"})):
+            (axes[0], arm_curves, 48, {"en": "ARM (A64FX), 48 cores (the target)", "pt": "ARM (A64FX), 48 núcleos (o alvo)"}),
+            (axes[1], x86_curves, 128, {"en": "x86 (2× EPYC 7742), 128 cores (comparison)",
+                                        "pt": "x86 (2× EPYC 7742), 128 núcleos (comparação)"})):
         ax.plot([0, 134], [0, 134], "--", color=BASELINE, linewidth=0.8)   # ideal: speedup = threads
         if cores == 48:
             ax.axvspan(48, 134, color=BASELINE, alpha=0.12, linewidth=0)
