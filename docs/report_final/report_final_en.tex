@@ -125,8 +125,8 @@ the partner atoms and it keeps the positions in SoA (structure of arrays), one a
 coordinate, while V1 keeps them together per atom (AoS), as the original does. So the x coordinates of 8
 partners sit next to each other in memory and fill one vector register. SoA alone was not
 enough: with two inner loops, one for the partners before atom $i$ and one for those after it, V3
-took 2.5\,s with 48 threads, in AoS as well as in SoA, and only with one loop over all the atoms did it
-come down to 0.53\,s.
+took 2.5\,s with 48 threads, in AoS as well as in SoA, at 33 instructions per pair: it hardly used the
+vectors. With one loop over all the atoms, it went down to 9 instructions per pair and 0.53\,s.
 
 The choice was therefore between V1 and V3, which have opposite advantages. V3 scales better
 ($3.61\times$ against $3.13\times$), because it has no copies to add, but it computes twice the
@@ -285,7 +285,7 @@ go to the accelerations, with one atomic addition per atom, 32 times fewer than 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{fig_p2_groups.pdf}
-\caption{Meetings between groups of 32 atoms, with 8 groups. Row: the group whose atoms compute; column: the partner group.}
+\caption{Meetings between 8 groups of 32 atoms. Row: the group that computes; column: its partner. In (b), only one of every two mirrored squares is blue.}
 \label{fig:groups}
 \end{figure}
 

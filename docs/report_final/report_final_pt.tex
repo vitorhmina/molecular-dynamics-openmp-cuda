@@ -132,7 +132,8 @@ nunca escreve nos átomos parceiros e guarda as posições em SoA (\emph{structu
 para cada coordenada, enquanto a V1 as guarda juntas por átomo (AoS), como o original. Assim, as coordenadas x
 de 8 parceiros estão seguidas na memória e entram num só registo vetorial. A SoA sozinha não
 bastou: com dois ciclos internos, um para os parceiros antes do átomo $i$ e outro para os seguintes, a V3
-levava 2,5\,s com 48 \emph{threads}, tanto em AoS como em SoA, e só com um ciclo sobre todos os átomos desceu para 0,53\,s.
+levava 2,5\,s com 48 \emph{threads}, em AoS e em SoA, com 33 instruções por par, quase sem usar os
+vetores; com um só ciclo sobre todos os átomos, 9 instruções por par e 0,53\,s.
 
 A escolha ficou, assim, entre a V1 e a V3, que têm vantagens opostas. A V3 escala melhor
 ($3,61\times$ contra $3,13\times$), porque não tem cópias para somar, mas calcula o dobro dos pares.
@@ -282,7 +283,7 @@ para as acelerações, com uma soma atómica por átomo, 32 vezes menos do que u
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{fig_p2_groups.pdf}
-\caption{Encontros entre grupos de 32 átomos, com 8 grupos. Linha: grupo cujos átomos calculam; coluna: grupo parceiro.}
+\caption{Encontros entre 8 grupos de 32 átomos. Linha: grupo que calcula; coluna: parceiro. Em (b), só um de cada dois quadrados simétricos é azul.}
 \label{fig:groups}
 \end{figure}
 

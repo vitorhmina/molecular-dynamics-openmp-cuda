@@ -1,0 +1,27 @@
+reference average line:
+ 1.0050e-12 131.45506 131001228.45076 28.47279 3.42449 2.37220e-25 5000
+candidate=two_loops threads=48 rep=1 time_ms=2436 check=ok
+perfstat=two_loops threads=48 cycles=230071293222 instructions=165715890614 
+candidate=soa threads=48 rep=1 time_ms=2481 check=ok
+perfstat=soa threads=48 cycles=235714209760 instructions=183365364468 
+candidate=soa_one_loop threads=48 rep=1 time_ms=526 check=ok
+perfstat=soa_one_loop threads=48 cycles=48415830549 instructions=45475270599 
+== perf report: two_loops ==
+    97.46%  [.] computeAccelerations            -      -            
+     1.54%  [.] gomp_team_barrier_wait_end      -      -            
+     0.91%  [.] gomp_barrier_wait_end           -      -            
+     0.02%  [.] VelocityVerlet                  -      -            
+     0.01%  [.] __aarch64_ldadd4_acq_rel        -      -            
+     0.01%  [.] gomp_barrier_wait               -      -            
+== perf annotate -: two_loops (40 hottest instructions, % of samples) ==
+== instruction kinds in -: two_loops ==
+== perf report: soa_one_loop ==
+    92.45%  [.] computeAccelerations          -      -            
+     4.35%  [.] gomp_barrier_wait_end         -      -            
+     2.87%  [.] gomp_team_barrier_wait_end    -      -            
+     0.07%  [.] __aarch64_ldadd4_acq_rel      -      -            
+     0.06%  [.] VelocityVerlet                -      -            
+     0.04%  [.] gomp_barrier_wait             -      -            
+== perf annotate -: soa_one_loop (40 hottest instructions, % of samples) ==
+== instruction kinds in -: soa_one_loop ==
+done
